@@ -1,4 +1,4 @@
-.PHONY: install install-agents sync-skills install-claude install-claude-section install-pi install-pi-section install-gemini install-copilot install-opencode install-codex install-swival install-google-workspace-mcp install-tools rules check-google-workspace-mcp update-google-workspace-mcp check-install check-specs
+.PHONY: install install-agents sync-skills install-claude install-claude-section install-pi install-pi-section install-gemini install-copilot install-opencode install-codex install-swival install-google-workspace-mcp install-tools rules check-google-workspace-mcp update-google-workspace-mcp check-install check-skills check-specs
 
 # Every action runs through scripts/step.sh, which prints one status line and
 # swallows the command's output unless it fails — see that file for the modes.
@@ -243,6 +243,11 @@ check-rules:
 .PHONY: check-install
 check-install:
 	@node --test scripts/tests/install.test.mjs scripts/tests/install-pi-packages.test.mjs scripts/tests/install-pi-cli.test.mjs
+
+.PHONY: check-skills
+check-skills:
+	@node --test scripts/tests/check-skills.test.mjs
+	@node scripts/check-skills.mjs
 
 .PHONY: check-code-review
 check-code-review:

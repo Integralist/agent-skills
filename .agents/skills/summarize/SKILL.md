@@ -11,7 +11,8 @@ metadata:
   model-tier: trivial
 ---
 
-Turn a source into a scannable summary (~100–200 words by default; honour the
+Turn a `--source` (session, file, URL, `#issue`, or diff; default: current
+session) into a scannable summary (~100–200 words by default; honour the
 reader's stated preferences for length, structure, and detail). Apply
 [voice-product](../voice-product/SKILL.md) and
 [CONCISE-PROSE.md](../shared/CONCISE-PROSE.md).

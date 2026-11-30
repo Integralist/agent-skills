@@ -16,10 +16,10 @@ choose a clean seam, and test through that interface. Use the vocabulary and
 principles here whenever code is designed or restructured. Deep modules give
 callers leverage and maintainers locality.
 
-**Review mode.** Pass `--review` in any position—or ask how existing code is
-structured, where logic should live, or whether boundaries are clean—to run a
-read-only audit using [REVIEW.md](references/REVIEW.md); change code only when
-asked.
+**Review mode.** Pass `--review` in any position (optionally scoped with
+`--target=<path|symbol>`)—or ask how existing code is structured, where logic
+should live, or whether boundaries are clean—to run a read-only audit using
+[REVIEW.md](references/REVIEW.md); change code only when asked.
 
 ## Vocabulary
 

@@ -1,3 +1,7 @@
+## Verification
+
+Run `make check-skills` before any commit.
+
 ## Domain Language
 
 Canonical domain terms and their relationships live in `GLOSSARY.md`. Consult

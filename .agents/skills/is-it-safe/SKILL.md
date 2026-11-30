@@ -28,7 +28,8 @@ verdicts, report format, and PR-comment attribution.
 1. **Start the clock.** Record `date +%s` now and just before reporting.
    Report elapsed time for every outcome, including `UNKNOWN` and “nothing
    pending.” If no reliable clock is available, say so; don't estimate.
-2. **Resolve the target.** Follow INVESTIGATION.md for the supplied input.
+2. **Resolve the target.** Follow INVESTIGATION.md for the supplied `--target`
+   (or default to pending local changes).
    Keep committed and worktree changes distinct. If nothing is pending, say so
    and ask for a commit, range, or PR; never assume the latest commit.
 3. **Trace the worst outcome.** Read the full diff, intent, and relevant
