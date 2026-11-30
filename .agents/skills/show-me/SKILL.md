@@ -8,6 +8,8 @@ disable-model-invocation: true
 argument-hint: "[steering]"
 metadata:
   model-tier: moderate
+  source: https://github.com/humanlayer/skills/blob/bba9d13ab34f0a87f1cc33df4dd196372393ddfc/plugins/show-me/skills/show-me/SKILL.md
+  source-status: modified
 ---
 
 Explain the current topic visually. Skip the preamble, keep prose brief, and

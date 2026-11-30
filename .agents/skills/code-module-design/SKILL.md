@@ -9,6 +9,8 @@ description: >-
 argument-hint: "[--review] [--target=<path|symbol>] [steering]"
 metadata:
   model-tier: complex
+  source: https://github.com/mattpocock/skills/blob/adadb05629fd2a12717e1db6b4aa698116b6c3c9/skills/engineering/codebase-design/SKILL.md
+  source-status: modified
 ---
 
 Design deep modules: place substantial behaviour behind a small interface,

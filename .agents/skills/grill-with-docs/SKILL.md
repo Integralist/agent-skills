@@ -6,6 +6,8 @@ description: >-
   domain models and capturing architectural decisions.
 metadata:
   model-tier: complex
+  source: https://github.com/mattpocock/skills/blob/658d53e6ded8cc0eaa26a96e0580bee9381ca0e3/skills/engineering/grill-with-docs/SKILL.md
+  source-status: modified
 ---
 
 Read and follow [grilling](../grilling/SKILL.md) for the interview, and read

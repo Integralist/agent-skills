@@ -3,6 +3,8 @@ name: grilling
 description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
 metadata:
   model-tier: complex
+  source: https://github.com/mattpocock/skills/blob/cbf6db4233c7e4202abaf79643f7ab395c75a2df/skills/productivity/grill-me/SKILL.md
+  source-status: derived
 ---
 
 Interview the user until you reach shared understanding. Map the subject as a

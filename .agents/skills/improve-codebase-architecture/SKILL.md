@@ -9,6 +9,8 @@ disable-model-invocation: true
 argument-hint: "[steering]"
 metadata:
   model-tier: complex
+  source: https://github.com/mattpocock/skills/blob/adadb05629fd2a12717e1db6b4aa698116b6c3c9/skills/engineering/improve-codebase-architecture/SKILL.md
+  source-status: modified
 ---
 
 **Architecture vocabulary.** Use the module-design principles and vocabulary

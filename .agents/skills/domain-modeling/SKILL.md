@@ -8,6 +8,8 @@ description: >-
   decision; or when another skill needs to maintain the domain model.
 metadata:
   model-tier: complex
+  source: https://github.com/mattpocock/skills/blob/658d53e6ded8cc0eaa26a96e0580bee9381ca0e3/skills/engineering/grill-with-docs/SKILL.md
+  source-status: derived
 ---
 
 Build the domain model while designing: challenge terms, test them against

@@ -5,6 +5,8 @@ disable-model-invocation: true
 argument-hint: "[steering]"
 metadata:
   model-tier: trivial
+  source: https://github.com/mattpocock/skills/blob/adadb05629fd2a12717e1db6b4aa698116b6c3c9/skills/productivity/handoff/SKILL.md
+  source-status: modified
 ---
 
 ## What to include

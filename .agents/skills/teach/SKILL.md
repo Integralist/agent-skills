@@ -7,6 +7,8 @@ disable-model-invocation: true
 argument-hint: "[steering]"
 metadata:
   model-tier: moderate
+  source: https://github.com/mattpocock/skills/blob/adadb05629fd2a12717e1db6b4aa698116b6c3c9/skills/productivity/teach/SKILL.md
+  source-status: modified
 ---
 
 Teach the user across sessions in the current directory, which is the

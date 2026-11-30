@@ -271,3 +271,16 @@ keys.
 | `disable-model-invocation` | `SKILL.md`   | Prevents auto-invocation; user must call the skill explicitly       |
 | `arguments`                | `SKILL.md`   | Structured argument definitions for a slash command                 |
 | `paths`                    | `rules/*.md` | Glob patterns that auto-load a rule when matching files are touched |
+
+### Skill provenance
+
+`metadata.source` links to the upstream skill at a specific commit.
+`metadata.source-status` describes how this repository used that source:
+
+- `unchanged`: Imported without changing the skill's instructions.
+- `modified`: Imported and adapted locally, even if renamed.
+- `derived`: Split out locally from an imported skill. Link to the upstream
+  ancestor, not a later skill with the same name.
+
+Omit these fields when no upstream skill is verified. Shared ideas or a
+matching name alone do not establish provenance.

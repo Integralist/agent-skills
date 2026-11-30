@@ -5,6 +5,8 @@ description: >-
   or editing a skill, or modifying AGENTS.md, CLAUDE.md, or GEMINI.md.
 metadata:
   model-tier: moderate
+  source: https://github.com/mattpocock/skills/blob/adadb05629fd2a12717e1db6b4aa698116b6c3c9/skills/productivity/writing-for-agents/SKILL.md
+  source-status: modified
 ---
 
 Write agent-facing documents so a human can understand their purpose,
