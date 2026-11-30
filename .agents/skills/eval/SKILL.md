@@ -5,7 +5,7 @@ description: >-
   run, drafting or refreshing the cases first. Use when the user wants to test
   a skill in this repo, add eval cases, or check a skill edit for regressions.
 disable-model-invocation: true
-argument-hint: "[--skill=<name>] [steering]"
+argument-hint: "[--skill=<name>] [--ablate[=<base-ref>]] [steering]"
 metadata:
   model-tier: moderate
 ---
@@ -14,6 +14,13 @@ Run a skill's fixed eval cases in isolated sandboxes and grade the results
 against the previous run. Skills have no compiler: the evidence is realistic
 prompts and transcript review. Cases and plain-English checks are versioned
 with the skills.
+
+**Ablation mode (`--ablate`).** Pass `--ablate` to run each case twice—with
+the skill (`treatment`) and without it (`baseline`, bare model)—and judge
+both blind to test whether the skill still beats the bare model. Pass
+`--ablate=<base-ref>` (such as `HEAD` or a pre-rewrite SHA) to compare the
+working-tree skill against an earlier revision. When `--ablate` is passed,
+read and follow [ABLATION.md](references/ABLATION.md) before running cases.
 
 ## Paths
 
@@ -26,6 +33,8 @@ would test the previous edit.
   [CASES-FORMAT.md](references/CASES-FORMAT.md).
 - `docs/evals/<yyyy-mm-dd>-<hhmm>-<skill>.md`: run result; see
   [RESULTS-FORMAT.md](references/RESULTS-FORMAT.md).
+- `docs/evals/<yyyy-mm-dd>-<hhmm>-<skill>-ablation.md`: ablation result
+  (kept separate so normal runs still diff against prior non-ablation runs).
 
 ## Workflow
 
@@ -46,8 +55,10 @@ would test the previous edit.
    cases or launching executors, read
    [RUN-PROTOCOL.md](references/RUN-PROTOCOL.md). It governs sandbox setup,
    cold execution, verification, transcript handling, grading, cleanup, and
-   model/delegation rules. Each case must have a transcript or a recorded
-   setup failure; each check needs a verdict and evidence.
+   model/delegation rules. Under `--ablate`, also follow
+   [ABLATION.md](references/ABLATION.md) for paired sandboxes and blind A/B
+   grading. Each case must have a transcript or a recorded setup failure; each
+   check needs a verdict and evidence.
 4. **Report.** Run `mkdir -p docs/evals` and write a new result file stamped
    with `date +%F-%H%M`, compared with the newest older
    `docs/evals/*-<skill>.md` (names sort by time). Never overwrite an earlier run. Record skill and
