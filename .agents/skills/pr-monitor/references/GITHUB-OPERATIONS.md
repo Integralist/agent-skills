@@ -1,6 +1,11 @@
 # GitHub Operations for PR Monitoring
 
-Use these commands to inspect PR state, reply to inline threads, resolve
+Prefer the read-only helper script [`scripts/pr-state.mjs`](../scripts/pr-state.mjs)
+for PR snapshots and CI/bot polling so pagination, filtering, and sleep loops
+run in deterministic code instead of LLM turns. Resolve `<skill-dir>` from
+this skill's directory (for example, `~/.agents/skills/pr-monitor`).
+
+Use the commands below to inspect PR state, reply to inline threads, resolve
 addressed threads, maintain the single amendment log comment, detect review
 bot caps, and monitor CI and delayed bot reviews.
 
@@ -10,16 +15,27 @@ paragraph and list item on a single line.
 
 ## 1. Resolve PR and verify checkout
 
+Run the read-only snapshot helper (pass `--since=<iso>` after a push to filter
+to newly created feedback):
+
 ```bash
-gh pr view <pr> --json number,url,title,state,headRefName,headRefOid,baseRefName,reviewDecision,reviewRequests
+node "<skill-dir>/scripts/pr-state.mjs" snapshot [--pr=<url|#number>] [--since=<iso>]
 git symbolic-ref --quiet --short HEAD
 git status --porcelain
 ```
 
+`snapshot` returns one JSON object containing `pr` (with `owner`, `repo`,
+`number`, `state`, `headRefName`, `headRefOid`, `reviewRequests`), `checks`
+(grouped with `failing` and `pending` arrays), `unresolvedThreads` (paginated
+GraphQL results with node `id` and root comment `databaseId`), `reviews`,
+`comments`, and `amendmentLog` (`{id, body}` or `null`).
+
 Stop if `state` is not `OPEN`, the checked-out branch differs from
-`headRefName`, or `git status --porcelain` is non-empty. Extract `<owner>` and
-`<repo>` from `gh repo view --json nameWithOwner --jq .nameWithOwner` (or from
-the PR URL when targeting another repository).
+`headRefName`, or `git status --porcelain` is non-empty.
+
+If `node` or the helper is unavailable, fall back to the individual `gh`
+commands in section 2 (`gh pr view`, `gh pr checks`, GraphQL `reviewThreads`,
+and `gh api` reviews/comments).
 
 ## 2. Inspect CI checks and review feedback
 
@@ -192,22 +208,27 @@ cap, or trigger command. Instead, inspect live signals before waiting:
 Record the pushed commit SHA and push timestamp (`date -u +%Y-%m-%dT%H:%M:%SZ`)
 immediately after `git push`.
 
-1. **Wait for active CI checks:**
-   - Prefer `gh pr checks <pr> --watch --interval 15` (if checks have not
-     registered yet right after push, wait 10–15 seconds and re-check once
-     before concluding there are no checks).
-   - Where `gh event listen` is enabled on `github.com`, you may also listen
-     for `com.github.pull_request.check_suite.status.changed.v1` and
-     `com.github.pull_request.review.submitted.v1`, then re-read PR state
-     immediately after attaching and on each event.
-2. **Post-CI window for delayed review bots:** After CI checks settle, poll
-   every 30 seconds for new reviews, inline comments, issue comments, or check
-   runs created after the push timestamp:
-   - **No bot pending:** If no bot check is running/queued and no bot reviewer
-     appears in `reviewRequests`, stop after **2 minutes** of quiet time past
-     CI completion.
-   - **Bot pending:** If a review bot check is queued/in-progress or a bot
-     reviewer is still requested, keep polling until it completes or posts—up
-     to **10 minutes** past CI completion (or `--post-ci-wait=<minutes>`).
-   - **Early exit:** Stop waiting as soon as a new failing check or new
-     actionable review feedback appears for the pushed commit.
+1. **Run the deterministic watcher:**
+
+   ```bash
+   node "<skill-dir>/scripts/pr-state.mjs" watch \
+     [--pr=<url|#number>] \
+     --since=<push-timestamp-iso> \
+     --ignore-actor="$(gh api user --jq .login)" \
+     [--quiet-minutes=2] \
+     [--max-wait-minutes=10] \
+     [--interval-seconds=30]
+   ```
+
+   `watch` waits for active CI checks to settle. If a repo has no checks yet,
+   it re-checks once after 15 seconds and short-circuits with `status: "clean"`
+   when still zero checks and no bot reviewer is pending (unless
+   `--post-ci-wait` is explicitly set). When CI checks exist, it polls every
+   30 seconds through the post-CI window (2 minutes quiet when no bot reviewer
+   is pending, up to 10 minutes or `--post-ci-wait` when a bot is pending). It
+   exits early as soon as a failing check or new actionable review feedback
+   appears, and prints one JSON result (`status`: `clean`, `actionable`,
+   `closed`, or `timeout`).
+2. **Fallback:** If the helper cannot run, watch CI with
+   `gh pr checks <pr> --watch --interval 15` (or `gh event listen` where
+   enabled) and poll `snapshot` manually under the same 2m / 10m windows.

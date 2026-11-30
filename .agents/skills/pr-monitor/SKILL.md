@@ -58,10 +58,12 @@ Before querying or writing to GitHub, read
 [GITHUB-OPERATIONS.md](references/GITHUB-OPERATIONS.md).
 
 1. **Resolve PR and collect feedback.** Use `--pr=<url|#number>` or infer the
-   PR for the current branch via `gh pr view`. Confirm the local branch matches
-   `headRefName` and the working tree is clean. Fetch CI check states (and
-   failed job logs), unresolved inline review threads, top-level reviews, and
-   PR comments posted since the last addressed commit. If checks or bot
+   PR for the current branch. Confirm the local branch matches `headRefName`
+   and the working tree is clean. Run `scripts/pr-state.mjs snapshot` (see
+   [GITHUB-OPERATIONS.md](references/GITHUB-OPERATIONS.md)) to collect PR
+   metadata, CI checks, paginated unresolved inline threads, reviews, issue
+   comments, and any existing amendment log in one call, then fetch failed job
+   logs for failing Actions runs. If checks or bot
    reviews are still in flight with no actionable feedback yet, wait through
    step 6's monitor window first and re-collect. If CI is green and no
    unresolved feedback exists once settled, report the clean state and stop.
@@ -101,9 +103,10 @@ Before querying or writing to GitHub, read
    - **Capped review bot:** If an automated review bot hit its automatic run
      cap and explicitly states a manual trigger phrase, post a new comment
      with that exact trigger phrase once after pushing.
-6. **Monitor CI and delayed bot reviews.** Watch active CI checks until they
-   settle, then poll every 30s for delayed bot reviews—stopping after 2
-   minutes quiet when no bot is pending, up to 10 minutes (or
+6. **Monitor CI and delayed bot reviews.** Run `scripts/pr-state.mjs watch`
+   (see [GITHUB-OPERATIONS.md](references/GITHUB-OPERATIONS.md)) to wait for
+   active CI checks and poll every 30s in code rather than LLM turns—stopping
+   after 2 minutes quiet when no bot is pending, up to 10 minutes (or
    `--post-ci-wait`) while a bot is pending, or early on new failures or
    actionable feedback:
    - **With `--loop` or inside a subagent:** Watch inline. If `--loop` has

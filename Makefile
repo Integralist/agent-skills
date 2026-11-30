@@ -253,6 +253,10 @@ check-skills:
 check-code-review:
 	@node --test .agents/skills/code-review/tests/contracts.test.mjs
 
+.PHONY: check-pr-monitor
+check-pr-monitor:
+	@node --test .agents/skills/pr-monitor/tests/pr-state.test.mjs
+
 .PHONY: check-execute-plan
 check-execute-plan:
 	@node --test .agents/skills/execute-plan/tests/contracts.test.mjs
