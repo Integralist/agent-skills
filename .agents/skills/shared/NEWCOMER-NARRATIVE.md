@@ -29,11 +29,17 @@ alone).
   (or up to 5 short bullets in `Solution`), keeping ~1–3 sentences per
   paragraph.
 - **Problem:** Stand alone. Introduce prerequisite concepts before dependent
-  terms (purpose, provider or user, and connection).
-- **Solution:** One action per sentence—who changes what, where (real files,
-  owners, or environments), and why. Separate setup from runtime, state what
-  stays the same, and keep limits beside benefits. Claim speed, safety,
-  adoption, or plans only with evidence.
+  terms. Give readers enough context to place the product and its users,
+  even if they don't follow a link. Say what someone needs to do and what
+  goes wrong today. Don't explain the problem by listing missing tools or
+  controls.
+- **Solution:** Open with what changes for the person, request, or system,
+  not what gets installed or configured. Follow the example to its outcome
+  in plain words. Name a component only when its job matters, and explain
+  that job on first mention. If testing matters, say what it proves after
+  the flow. Put ports, file lists, commands, and settings in supporting
+  details unless readers need them to understand the behavior. State what
+  stays unchanged when it matters. Claim benefits only with evidence.
 
 ## Flow diagram
 
@@ -50,6 +56,6 @@ and confirm diagram labels match the prose.
 Reread `Problem` and `Solution` without repo memory: verify the opening
 links or defines the primary system, paragraphs are short and separated (at most
 2 per section, no walls of text), every term and actor is linked or glossed on
-first use with consistent names, and a newcomer can follow the example to see
-why it matters.
-Revise and recheck if anything is missing.
+first use with consistent names. Without opening supporting details, can a
+newcomer say who is affected, what goes wrong today, and what happens
+differently? If they can only list components or files, rewrite and recheck.

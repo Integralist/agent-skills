@@ -30,13 +30,13 @@ issues.
    referenced by `#<n>` or URL), read and follow
    [GITHUB-ISSUES.md](../shared/GITHUB-ISSUES.md) to use GitHub Issues and
    Issue Artifacts instead of `projects/`.
-3. **Review the draft as a newcomer.** Run the newcomer check from
-   [NEWCOMER-NARRATIVE.md](../shared/NEWCOMER-NARRATIVE.md): does `Problem`'s
-   first sentence link the primary system to `GLOSSARY.md`/`CONTEXT.md` or
-   state what the project does in plain words (checking `README.md` if
-   needed), link defined terms instead of repeating glosses, tuck dense
-   inventories into `Notes` or `<details>`, and obey repo `AGENTS.md` rules?
-   If not, revise and recheck before showing it.
+3. **Review the draft as a newcomer.** Run the
+   [newcomer check](../shared/NEWCOMER-NARRATIVE.md#newcomer-check) on
+   `Problem` and `Solution` without relying on `Notes` or `<details>`.
+   Link defined terms on first use to their `GLOSSARY.md` or `CONTEXT.md`
+   entries instead of repeating definitions. Keep enough context for the
+   story to make sense without opening the links. Check the draft against
+   the repo's `AGENTS.md`. Revise and recheck before showing it.
 4. **Get approval.** Show the title and body, then wait for approval. Do not
    open the PR before approval.
 5. **Open it.** If there's no upstream, run `git push -u origin <branch>`.
