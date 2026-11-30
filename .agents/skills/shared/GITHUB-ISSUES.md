@@ -54,9 +54,12 @@ appending chronology):
        product and the people using it. Say what they need to do and what
        could go wrong today. Don't explain the problem by listing missing
        technologies or controls.
-     - **Solution:** Follow one typical request or action from start to
-       outcome. Say who does what in plain words. Name a component only if
-       its role matters to the story, and explain that role when it appears.
+     - **Solution:** Open with what happens differently for a person or
+       request, not with what gets installed or configured. Follow one
+       typical request or action to its outcome in plain words. Name a
+       component only when its job matters, and explain it on first mention.
+       If local testing matters, say what developers can verify after the
+       flow; put the tools and settings in Technical details.
      - **Check before publishing:** With Technical details collapsed, can
        a newcomer explain what the product does in this context, what
        problem this slice solves, and what changes? If not, rewrite. Move
@@ -66,13 +69,17 @@ appending chronology):
      Keep
      `## Notes` to 1–3 short bullets with one fact per bullet (`Status`, plus
      only active `Gate` or `Blocked by`—omit cleared/`None` fields and put
-     evidence links in `📋 Project metadata`). Collapse
-     supporting content below `---` into `<details>` blocks:
-     `⚙️ <b>Technical details</b>` (`Consumes`/`Produces`, mapping tables,
-     `Acceptance Verification`, `Starting Context`) and
-     `📋 <b>Project metadata</b>` (`Parent Project`, `Artifacts`,
-     `Pull requests`, `M<n>.<m>` milestones, and `## Tasks`). Do not attach
-     artifacts to Slice issues.
+     evidence links in Project metadata). Collapse supporting content
+     below `---` into two `<details>` blocks. Use these exact summary lines:
+     - `<summary>⚙️ <b>Technical details</b></summary>`
+     - `<summary>📋 <b>Project metadata</b></summary>`
+
+     Use `###` headings for groups inside each block: Consumes, Produces,
+     Starting context, and Acceptance verification in Technical details;
+     Milestones and Tasks in Project metadata. Put bullets, tables, or
+     checklists under those headings. Reserve bold lead-ins for single
+     fields such as Parent project, Artifacts, and Pull requests. Do not
+     attach artifacts to Slice issues.
 3. **Task Sub-Issues (`--label task`, `--parent <slice-issue>`):**
    - **Title:** `<slug> / S<N>-T<M>: <Task Title>` (created just-in-time one
      slice at a time by `to-tasks` or `execute-plan`, chained with
