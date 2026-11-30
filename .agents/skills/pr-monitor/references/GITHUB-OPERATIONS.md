@@ -214,18 +214,21 @@ immediately after `git push`.
    node "<skill-dir>/scripts/pr-state.mjs" watch \
      [--pr=<url|#number>] \
      --since=<push-timestamp-iso> \
+     --ignore-actor="$(gh api user --jq .login)" \
      [--quiet-minutes=2] \
      [--max-wait-minutes=10] \
      [--interval-seconds=30]
    ```
 
-   `watch` waits for active CI checks to settle (re-checking once after a
-   short delay if a repo has no checks yet, so it never hangs on repos without
-   CI), then polls every 30 seconds through the post-CI quiet window (2
-   minutes when no bot reviewer is pending, up to 10 minutes or
-   `--post-ci-wait` when a bot is pending). It exits early as soon as a
-   failing check or new actionable review feedback appears, and prints one
-   JSON result (`status`: `clean`, `actionable`, `closed`, or `timeout`).
+   `watch` waits for active CI checks to settle. If a repo has no checks yet,
+   it re-checks once after 15 seconds and short-circuits with `status: "clean"`
+   when still zero checks and no bot reviewer is pending (unless
+   `--post-ci-wait` is explicitly set). When CI checks exist, it polls every
+   30 seconds through the post-CI window (2 minutes quiet when no bot reviewer
+   is pending, up to 10 minutes or `--post-ci-wait` when a bot is pending). It
+   exits early as soon as a failing check or new actionable review feedback
+   appears, and prints one JSON result (`status`: `clean`, `actionable`,
+   `closed`, or `timeout`).
 2. **Fallback:** If the helper cannot run, watch CI with
    `gh pr checks <pr> --watch --interval 15` (or `gh event listen` where
    enabled) and poll `snapshot` manually under the same 2m / 10m windows.

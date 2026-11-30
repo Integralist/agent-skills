@@ -17,7 +17,10 @@ query($owner: String!, $name: String!, $pr: Int!, $cursor: String) {
           isOutdated
           path
           line
-          comments(first: 20) {
+          firstComment: comments(first: 1) {
+            nodes { databaseId }
+          }
+          comments(last: 20) {
             nodes {
               databaseId
               author { login }
@@ -73,15 +76,17 @@ export function hasPendingBotReviewer(reviewRequests = []) {
   return reviewRequests.some((req) => {
     const login = String(req?.login || req?.slug || req?.name || "").toLowerCase();
     const type = String(req?.__typename || req?.type || "").toLowerCase();
-    return type === "bot" || login.endsWith("[bot]") || login.includes("bot");
+    return type === "bot" || login.endsWith("[bot]");
   });
 }
 
-export function fetchSnapshot({ prRef = null, since = null, runGh = defaultRunGh } = {}) {
+export function fetchSnapshot({ prRef = null, since = null, ignoreActor = null, runGh = defaultRunGh } = {}) {
   const sinceMs = since ? Date.parse(since) : null;
   if (since && !Number.isFinite(sinceMs)) {
     throw new Error(`Invalid --since timestamp: ${since}`);
   }
+  const ignored = ignoreActor ? String(ignoreActor).toLowerCase() : null;
+  const isIgnoredActor = (login) => Boolean(ignored && String(login || "").toLowerCase() === ignored);
 
   const viewArgs = [
     "pr",
@@ -129,13 +134,17 @@ export function fetchSnapshot({ prRef = null, since = null, runGh = defaultRunGh
         createdAt: c.createdAt,
         url: c.url,
       }));
-      const hasNewComment = sinceMs == null || comments.some((c) => isAfter(c.createdAt, sinceMs));
+      const rootDatabaseId = node.firstComment?.nodes?.[0]?.databaseId ?? comments[0]?.databaseId ?? null;
+      const hasNewComment =
+        sinceMs == null
+          ? comments.some((c) => !isIgnoredActor(c.author))
+          : comments.some((c) => !isIgnoredActor(c.author) && isAfter(c.createdAt, sinceMs));
       unresolvedThreads.push({
         id: node.id,
         path: node.path,
         line: node.line,
         isOutdated: node.isOutdated,
-        rootDatabaseId: comments[0]?.databaseId ?? null,
+        rootDatabaseId,
         hasNewComment,
         comments,
       });
@@ -154,7 +163,7 @@ export function fetchSnapshot({ prRef = null, since = null, runGh = defaultRunGh
       submittedAt: r.submitted_at,
       body: r.body || "",
     }))
-    .filter((r) => isAfter(r.submittedAt, sinceMs));
+    .filter((r) => !isIgnoredActor(r.user) && isAfter(r.submittedAt, sinceMs));
 
   const commentsRaw = ghJson(runGh, ["api", `repos/${owner}/${repo}/issues/${number}/comments`, "--paginate", "--slurp"]);
   const commentsFlat = Array.isArray(commentsRaw) ? commentsRaw.flat() : [];
@@ -166,7 +175,7 @@ export function fetchSnapshot({ prRef = null, since = null, runGh = defaultRunGh
       amendmentLog = { id: c.id, body, updatedAt: c.updated_at };
       continue;
     }
-    if (isAfter(c.created_at, sinceMs)) {
+    if (!isIgnoredActor(c.user?.login) && isAfter(c.created_at, sinceMs)) {
       comments.push({
         id: c.id,
         user: c.user?.login || "unknown",
@@ -219,8 +228,10 @@ export function hasNewActionableFeedback(snapshot, { since = null } = {}) {
 export async function watchPr({
   prRef = null,
   since = null,
+  ignoreActor = null,
   quietMinutes = 2,
   maxWaitMinutes = 10,
+  explicitPostCiWait = false,
   ciWaitMinutes = 30,
   intervalSeconds = 30,
   runGh = defaultRunGh,
@@ -228,80 +239,127 @@ export async function watchPr({
   sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
 } = {}) {
   const startMs = now();
+  const effectiveSince = since || new Date(startMs).toISOString();
   const ciDeadlineMs = startMs + ciWaitMinutes * 60_000;
   let ciSettledAt = null;
   let recheckedEmptyChecks = false;
+  let polls = 0;
+
+  const finish = (status, reason, snapshot) => ({
+    status,
+    reason,
+    polls,
+    elapsedSeconds: Math.max(0, Math.round((now() - startMs) / 1000)),
+    snapshot,
+  });
 
   while (true) {
-    const snapshot = fetchSnapshot({ prRef, since, runGh });
+    polls += 1;
+    const snapshot = fetchSnapshot({ prRef, since: effectiveSince, ignoreActor, runGh });
     if (snapshot.pr.state !== "OPEN") {
-      return { status: "closed", reason: `PR state is ${snapshot.pr.state}`, snapshot };
+      return finish("closed", `PR state is ${snapshot.pr.state}`, snapshot);
     }
 
-    const actionable = hasNewActionableFeedback(snapshot, { since });
+    const actionable = hasNewActionableFeedback(snapshot, { since: effectiveSince });
     if (actionable) {
-      return { status: "actionable", reason: actionable, snapshot };
+      return finish("actionable", actionable, snapshot);
     }
 
     const currentMs = now();
-    if (snapshot.checks.total === 0 && !recheckedEmptyChecks && ciSettledAt == null) {
-      recheckedEmptyChecks = true;
-      await sleep(Math.min(intervalSeconds, 15) * 1000);
-      continue;
+    const botPending = hasPendingBotReviewer(snapshot.pr.reviewRequests);
+    if (snapshot.checks.total === 0 && ciSettledAt == null) {
+      if (!recheckedEmptyChecks) {
+        recheckedEmptyChecks = true;
+        await sleep(Math.min(intervalSeconds, 15) * 1000);
+        continue;
+      }
+      if (!botPending && !explicitPostCiWait) {
+        return finish("clean", "no CI checks or pending bots after recheck", snapshot);
+      }
     }
 
     if (snapshot.checks.pending.length > 0) {
       if (currentMs >= ciDeadlineMs) {
-        return { status: "timeout", reason: `CI checks still pending after ${ciWaitMinutes}m`, snapshot };
+        return finish("timeout", `CI checks still pending after ${ciWaitMinutes}m`, snapshot);
       }
       await sleep(intervalSeconds * 1000);
       continue;
     }
 
     if (ciSettledAt == null) ciSettledAt = currentMs;
-    const botPending = hasPendingBotReviewer(snapshot.pr.reviewRequests);
-    const windowMinutes = botPending ? maxWaitMinutes : quietMinutes;
-    if (currentMs - ciSettledAt >= windowMinutes * 60_000) {
-      return {
-        status: "clean",
-        reason: botPending
+    const windowMinutes = botPending || explicitPostCiWait ? maxWaitMinutes : quietMinutes;
+    const remainingMs = ciSettledAt + windowMinutes * 60_000 - currentMs;
+    if (remainingMs <= 0) {
+      return finish(
+        "clean",
+        botPending
           ? `no new feedback after ${maxWaitMinutes}m post-CI bot wait`
-          : `quiet for ${quietMinutes}m after CI settled`,
+          : `quiet for ${windowMinutes}m after CI settled`,
         snapshot,
-      };
+      );
     }
 
-    await sleep(intervalSeconds * 1000);
+    await sleep(Math.min(intervalSeconds * 1000, remainingMs));
   }
 }
 
-function parseArgs(argv) {
+const ALLOWED_FLAGS = new Set([
+  "pr",
+  "since",
+  "ignore-actor",
+  "quiet-minutes",
+  "max-wait-minutes",
+  "post-ci-wait",
+  "interval-seconds",
+]);
+
+export function parseArgs(argv) {
   const [command, ...rest] = argv;
   const opts = {};
   for (const arg of rest) {
     const m = arg.match(/^--([a-z-]+)=(.+)$/);
-    if (m) opts[m[1]] = m[2];
+    if (!m || !ALLOWED_FLAGS.has(m[1])) {
+      throw new Error(`Invalid or unknown flag: ${arg} (use --key=value)`);
+    }
+    opts[m[1]] = m[2];
   }
   return { command, opts };
 }
 
+function parsePositiveNumber(name, raw, fallback) {
+  if (raw == null) return fallback;
+  const val = Number(raw);
+  if (!Number.isFinite(val) || val < 0) {
+    throw new Error(`Invalid numeric value for --${name}: ${raw}`);
+  }
+  return val;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { command, opts } = parseArgs(process.argv.slice(2));
   try {
+    const { command, opts } = parseArgs(process.argv.slice(2));
     if (command === "snapshot") {
-      const snap = fetchSnapshot({ prRef: opts.pr || null, since: opts.since || null });
+      const snap = fetchSnapshot({
+        prRef: opts.pr || null,
+        since: opts.since || null,
+        ignoreActor: opts["ignore-actor"] || null,
+      });
       console.log(JSON.stringify(snap, null, 2));
     } else if (command === "watch") {
+      const explicitPostCiWait = opts["post-ci-wait"] != null;
+      const maxWait = opts["post-ci-wait"] ?? opts["max-wait-minutes"];
       const res = await watchPr({
         prRef: opts.pr || null,
         since: opts.since || null,
-        quietMinutes: opts["quiet-minutes"] ? Number(opts["quiet-minutes"]) : 2,
-        maxWaitMinutes: opts["max-wait-minutes"] ? Number(opts["max-wait-minutes"]) : 10,
-        intervalSeconds: opts["interval-seconds"] ? Number(opts["interval-seconds"]) : 30,
+        ignoreActor: opts["ignore-actor"] || null,
+        quietMinutes: parsePositiveNumber("quiet-minutes", opts["quiet-minutes"], 2),
+        maxWaitMinutes: parsePositiveNumber("max-wait-minutes", maxWait, 10),
+        explicitPostCiWait,
+        intervalSeconds: parsePositiveNumber("interval-seconds", opts["interval-seconds"], 30),
       });
       console.log(JSON.stringify(res, null, 2));
     } else {
-      console.error("Usage: pr-state.mjs <snapshot|watch> [--pr=<ref>] [--since=<iso>] [--quiet-minutes=2] [--max-wait-minutes=10] [--interval-seconds=30]");
+      console.error("Usage: pr-state.mjs <snapshot|watch> [--pr=<ref>] [--since=<iso>] [--ignore-actor=<login>] [--quiet-minutes=2] [--max-wait-minutes=10] [--post-ci-wait=<minutes>] [--interval-seconds=30]");
       process.exit(2);
     }
   } catch (err) {

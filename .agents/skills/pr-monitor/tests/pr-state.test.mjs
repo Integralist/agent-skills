@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fetchSnapshot, parsePrUrl, watchPr } from "../scripts/pr-state.mjs";
+import { fetchSnapshot, hasPendingBotReviewer, parseArgs, parsePrUrl, watchPr } from "../scripts/pr-state.mjs";
 
 function makeMockGh({
   pr = {},
@@ -114,7 +114,7 @@ test("fetchSnapshot paginates unresolved threads, isolates amendment log, and fi
   assert.equal(snap.comments[0].id, 91);
 });
 
-test("watchPr handles repos with no CI checks without hanging and finishes clean after quiet window", async () => {
+test("watchPr short-circuits after one 15s recheck when repo has no CI checks and no pending bots", async () => {
   let clock = 1_000_000;
   const slept = [];
   const res = await watchPr({
@@ -129,8 +129,25 @@ test("watchPr handles repos with no CI checks without hanging and finishes clean
     },
   });
   assert.equal(res.status, "clean");
-  assert.equal(slept[0], 15_000);
-  assert.ok(slept.length >= 5);
+  assert.match(res.reason, /no CI checks/);
+  assert.deepEqual(slept, [15_000]);
+  assert.equal(res.polls, 2);
+  assert.equal(res.elapsedSeconds, 15);
+});
+
+test("watchPr honors explicitPostCiWait even when no CI checks exist", async () => {
+  let clock = 1_000_000;
+  const res = await watchPr({
+    since: "2026-11-20T10:00:00Z",
+    maxWaitMinutes: 1,
+    explicitPostCiWait: true,
+    intervalSeconds: 30,
+    runGh: makeMockGh({ noChecksExit: true }),
+    now: () => clock,
+    sleep: async (ms) => { clock += ms; },
+  });
+  assert.equal(res.status, "clean");
+  assert.equal(res.elapsedSeconds, 75);
 });
 
 test("watchPr exits early when a delayed bot review arrives during the post-CI window", async () => {
@@ -155,4 +172,40 @@ test("watchPr exits early when a delayed bot review arrives during the post-CI w
   assert.equal(res.status, "actionable");
   assert.match(res.reason, /new review feedback/);
   assert.equal(poll, 3);
+});
+
+test("ignoreActor prevents self-authored comments from triggering watchPr", async () => {
+  let clock = 1_000_000;
+  const res = await watchPr({
+    since: "2026-11-20T10:00:00Z",
+    ignoreActor: "Integralist",
+    quietMinutes: 1,
+    intervalSeconds: 30,
+    runGh: makeMockGh({
+      checks: [{ name: "ci", state: "COMPLETED", bucket: "pass", link: "", completedAt: "2026-11-20T10:00:10Z" }],
+      comments: [{ id: 1, user: { login: "integralist" }, created_at: "2026-11-20T10:00:20Z", updated_at: "2026-11-20T10:00:20Z", body: "@bot review" }],
+    }),
+    now: () => clock,
+    sleep: async (ms) => { clock += ms; },
+  });
+  assert.equal(res.status, "clean");
+  assert.equal(res.elapsedSeconds, 60);
+  assert.equal(res.polls, 3);
+});
+
+test("watchPr defaults --since to start time, rejects unknown flags, and avoids human bot-substring false positives", async () => {
+  assert.throws(() => parseArgs(["watch", "--unknown=1"]), /Invalid or unknown flag/);
+  assert.equal(hasPendingBotReviewer([{ login: "talbot" }]), false);
+  assert.equal(hasPendingBotReviewer([{ login: "coderabbitai[bot]" }]), true);
+
+  let clock = Date.parse("2026-11-20T10:00:00Z");
+  const res = await watchPr({
+    runGh: makeMockGh({
+      checks: [{ name: "ci", state: "COMPLETED", bucket: "pass", link: "", completedAt: "2026-11-20T10:00:05Z" }],
+      comments: [{ id: 5, user: { login: "alice" }, created_at: "2026-11-20T10:00:10Z", updated_at: "2026-11-20T10:00:10Z", body: "Please check" }],
+    }),
+    now: () => clock,
+    sleep: async (ms) => { clock += ms; },
+  });
+  assert.equal(res.status, "actionable");
 });
