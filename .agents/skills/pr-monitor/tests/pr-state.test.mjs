@@ -1,0 +1,158 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { fetchSnapshot, parsePrUrl, watchPr } from "../scripts/pr-state.mjs";
+
+function makeMockGh({
+  pr = {},
+  checks = [],
+  noChecksExit = false,
+  threadPages = [{ nodes: [], pageInfo: { hasNextPage: false, endCursor: null } }],
+  reviews = [],
+  comments = [],
+} = {}) {
+  let gqlCalls = 0;
+  const prPayload = {
+    number: 42,
+    url: "https://github.com/acme/demo/pull/42",
+    title: "Fix thing",
+    state: "OPEN",
+    headRefName: "feat/fix",
+    headRefOid: "abc1234",
+    baseRefName: "main",
+    reviewDecision: "",
+    reviewRequests: [],
+    ...pr,
+  };
+  return (args) => {
+    if (args[0] === "pr" && args[1] === "view") {
+      return { status: 0, stdout: JSON.stringify(prPayload), stderr: "" };
+    }
+    if (args[0] === "pr" && args[1] === "checks") {
+      if (noChecksExit) return { status: 1, stdout: "", stderr: "no checks reported on the 'feat/fix' branch" };
+      return { status: 0, stdout: JSON.stringify(checks), stderr: "" };
+    }
+    if (args[0] === "api" && args[1] === "graphql") {
+      const page = threadPages[Math.min(gqlCalls++, threadPages.length - 1)];
+      return {
+        status: 0,
+        stdout: JSON.stringify({ data: { repository: { pullRequest: { reviewThreads: page } } } }),
+        stderr: "",
+      };
+    }
+    if (args[0] === "api" && args[1].endsWith("/reviews")) {
+      return { status: 0, stdout: JSON.stringify([reviews]), stderr: "" };
+    }
+    if (args[0] === "api" && args[1].endsWith("/comments")) {
+      return { status: 0, stdout: JSON.stringify([comments]), stderr: "" };
+    }
+    return { status: 1, stdout: "", stderr: `unexpected gh args: ${args.join(" ")}` };
+  };
+}
+
+test("parsePrUrl extracts owner, repo, and number", () => {
+  assert.deepEqual(parsePrUrl("https://github.com/acme/demo/pull/42"), {
+    owner: "acme",
+    repo: "demo",
+    number: 42,
+  });
+});
+
+test("fetchSnapshot paginates unresolved threads, isolates amendment log, and filters by --since", () => {
+  const runGh = makeMockGh({
+    checks: [
+      { name: "lint", state: "COMPLETED", bucket: "pass", link: "", completedAt: "2026-11-20T10:00:00Z" },
+      { name: "test", state: "COMPLETED", bucket: "fail", link: "", completedAt: "2026-11-20T10:01:00Z" },
+    ],
+    threadPages: [
+      {
+        pageInfo: { hasNextPage: true, endCursor: "c1" },
+        nodes: [
+          { id: "t-resolved", isResolved: true, isOutdated: false, path: "a.go", line: 1, comments: { nodes: [] } },
+          {
+            id: "t-old",
+            isResolved: false,
+            isOutdated: false,
+            path: "a.go",
+            line: 10,
+            comments: { nodes: [{ databaseId: 101, author: { login: "alice" }, body: "old", createdAt: "2026-11-20T09:00:00Z", url: "u1" }] },
+          },
+        ],
+      },
+      {
+        pageInfo: { hasNextPage: false, endCursor: null },
+        nodes: [
+          {
+            id: "t-new",
+            isResolved: false,
+            isOutdated: false,
+            path: "b.go",
+            line: 20,
+            comments: { nodes: [{ databaseId: 202, author: { login: "bob" }, body: "fix this", createdAt: "2026-11-20T10:05:00Z", url: "u2" }] },
+          },
+        ],
+      },
+    ],
+    reviews: [
+      { id: 1, user: { login: "alice" }, state: "COMMENTED", submitted_at: "2026-11-20T09:00:00Z", body: "earlier" },
+      { id: 2, user: { login: "coderabbitai[bot]" }, state: "CHANGES_REQUESTED", submitted_at: "2026-11-20T10:06:00Z", body: "nit" },
+    ],
+    comments: [
+      { id: 90, user: { login: "me" }, created_at: "2026-11-20T09:00:00Z", updated_at: "2026-11-20T09:00:00Z", body: "<!-- pr-monitor:log -->\nlog" },
+      { id: 91, user: { login: "bot" }, created_at: "2026-11-20T10:07:00Z", updated_at: "2026-11-20T10:07:00Z", body: "cap reached" },
+    ],
+  });
+
+  const snap = fetchSnapshot({ since: "2026-11-20T10:00:00Z", runGh });
+  assert.equal(snap.checks.failing.length, 1);
+  assert.equal(snap.unresolvedThreads.length, 2);
+  assert.equal(snap.unresolvedThreads[0].hasNewComment, false);
+  assert.equal(snap.unresolvedThreads[1].rootDatabaseId, 202);
+  assert.equal(snap.unresolvedThreads[1].hasNewComment, true);
+  assert.equal(snap.reviews.length, 1);
+  assert.equal(snap.amendmentLog.id, 90);
+  assert.equal(snap.comments.length, 1);
+  assert.equal(snap.comments[0].id, 91);
+});
+
+test("watchPr handles repos with no CI checks without hanging and finishes clean after quiet window", async () => {
+  let clock = 1_000_000;
+  const slept = [];
+  const res = await watchPr({
+    since: "2026-11-20T10:00:00Z",
+    quietMinutes: 2,
+    intervalSeconds: 30,
+    runGh: makeMockGh({ noChecksExit: true }),
+    now: () => clock,
+    sleep: async (ms) => {
+      slept.push(ms);
+      clock += ms;
+    },
+  });
+  assert.equal(res.status, "clean");
+  assert.equal(slept[0], 15_000);
+  assert.ok(slept.length >= 5);
+});
+
+test("watchPr exits early when a delayed bot review arrives during the post-CI window", async () => {
+  let clock = 1_000_000;
+  let poll = 0;
+  const res = await watchPr({
+    since: "2026-11-20T10:00:00Z",
+    quietMinutes: 2,
+    maxWaitMinutes: 10,
+    intervalSeconds: 30,
+    runGh: (args) => {
+      if (args[0] === "pr" && args[1] === "view") poll += 1;
+      return makeMockGh({
+        pr: { reviewRequests: [{ login: "coderabbitai[bot]" }] },
+        checks: [{ name: "ci", state: "COMPLETED", bucket: "pass", link: "", completedAt: "2026-11-20T10:01:00Z" }],
+        reviews: poll >= 3 ? [{ id: 9, user: { login: "coderabbitai[bot]" }, state: "COMMENTED", submitted_at: "2026-11-20T10:02:00Z", body: "Found bug" }] : [],
+      })(args);
+    },
+    now: () => clock,
+    sleep: async (ms) => { clock += ms; },
+  });
+  assert.equal(res.status, "actionable");
+  assert.match(res.reason, /new review feedback/);
+  assert.equal(poll, 3);
+});
