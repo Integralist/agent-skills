@@ -20,10 +20,26 @@ acceptance-verification tables, and dense rationale inside `<details>`.
 
 ## Slice design
 
-Cut vertical slices: each traces through every layer it touches, is demoable
-on its own, and fits in one session. Use one flat `#### Milestones` list for
-single-layer or non-code work, and expand–contract (add new, migrate callers,
-remove old) for wide renames.
+Cut **thin vertical slices**: each traces through every layer it touches, is
+verifiable on its own, and fits in **one small, human-reviewable PR** (aim for
+1–3 milestones, <= 6–8 acceptance scenarios/rows, and one primary behavioural
+change). Use one flat `#### Milestones` list for single-layer or non-code work,
+and expand–contract (add new, migrate callers, remove old) for wide renames.
+
+To keep slices thin without breaking verticality:
+
+- **Walking skeleton first:** For runnable features, open with the thinnest
+  end-to-end path plus its minimum local harness, then layer thin increments.
+- **Split along natural axes:** Separate greenfield harness/route staging from
+  feature logic, core path from adversarial/concurrency/capacity hardening, and
+  single-mode or 1:1 behaviour from multi-variant or 1:N rules. If splitting
+  would leave an untestable or unsafe half-state, keep the slice whole and
+  state why in `Notes`.
+- **Fail closed on incomplete paths:** Any slice that stages routes, policies,
+  or partial behaviour before activation must deny unimplemented paths by
+  default (for example, disabled OPA/policy admission, feature flags, or
+  explicit refusals) and prove that denial with a test. Never expose
+  half-formed routes or behaviours to end users.
 
 For every slice:
 

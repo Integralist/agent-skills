@@ -6,10 +6,19 @@ Shared terms for how this repository plans, splits, and builds features.
 
 ### Slice
 
-A small vertical cut of a feature that delivers working behaviour across every
-system layer it touches, verified end to end. Teams ship work in slices so
-every merge delivers usable behaviour rather than half-wired layers waiting on
-later changes.
+A thin vertical cut of a feature that delivers one verifiable behaviour (or
+staged, fail-closed seam) across every system layer it touches, sized for one
+human-reviewable PR. Teams ship work in thin slices so every merge is easy to
+understand, verify, and revisit, and never exposes half-formed behaviour to end
+users.
+_Avoid_: Big-bang slice, horizontal layer
+
+### Walking skeleton
+
+The thinnest end-to-end slice of a runnable feature: minimum local harness plus
+one narrow working path, failing closed on everything not built yet. Starting
+with a walking skeleton proves real service wiring early without packing full
+variants or hardening into the first PR.
 
 ### Slice milestone
 

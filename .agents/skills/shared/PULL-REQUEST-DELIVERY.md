@@ -5,19 +5,26 @@ request, a stack, or independent pull requests.
 
 ## Choose the delivery shape
 
-First group tasks into **review units**. A review unit is a coherent change that
-stays buildable, testable, and understandable on its own. It may contain one
-task, several tasks, or several vertical slices.
+First group work into **review units**. A review unit is a coherent change that
+stays buildable, testable, and easy for a human to understand, review, and
+revisit later.
 
-- **Single PR** — the units are tightly coupled, or splitting them would leave
-  incomplete intermediate states.
-- **Stack** — two or more review units must merge in order, and reviewing them
-  separately meaningfully reduces review scope.
-- **Independent PRs** — the units can merge in any order without relying on
+Default to **one thin vertical slice per PR** (or stack layer). Combine
+multiple slices into one PR only when the combined diff stays small and tightly
+coupled; never pack several multi-subsystem slices onto one branch. Never
+derive one PR or stack layer per task automatically—group by review coherence
+and dependency, not task count.
+
+- **Single PR** — one thin slice, or tightly coupled work where splitting would
+  leave an untestable intermediate state.
+- **Stack** — two or more dependent slices that must merge in order, where
+  separate PRs keep each review small and clear.
+- **Independent PRs** — slices that can merge in any order without relying on
   each other's code.
 
-Never derive one PR or stack layer per task automatically. Group by review
-coherence and dependency, not task count.
+Every intermediate PR must **fail closed** on routes, policies, or behaviours
+not yet ready for end users (for example, staging a route behind disabled
+OPA/policy admission with deny tests, then enabling it in a later PR).
 
 ## Recommend a stack
 

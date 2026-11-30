@@ -7,7 +7,10 @@ Read this before drafting task details or the task-list template.
 Write tasks in dependency order, so each works once earlier tasks are done.
 Each task must be executable from this document and a shell alone: the agent
 must not need to make a design choice or open an unnamed file. Supply missing
-judgment or split the task.
+judgment or split the task. If compiling a slice produces more than 5–6
+substantial tasks across unrelated subsystems, stop and propose splitting the
+slice (for example, `S<N>a` / `S<N>b`, keeping earlier splits fail-closed on
+deferred paths) so each PR stays human-reviewable.
 
 Follow [CONCISE-PROSE.md](../../shared/CONCISE-PROSE.md),
 [NEWCOMER-NARRATIVE.md](../../shared/NEWCOMER-NARRATIVE.md), and
