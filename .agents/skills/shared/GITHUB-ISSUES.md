@@ -49,7 +49,21 @@ appending chronology):
      earlier dependent slices).
    - **Body:** Follow [NEWCOMER-NARRATIVE.md](NEWCOMER-NARRATIVE.md) and
      [CONCISE-PROSE.md](CONCISE-PROSE.md) for `## Problem` and `## Solution`
-     (link shared `plan.md` sections instead of copying them), and keep
+     (link shared `plan.md` sections instead of copying them).
+     - **Problem:** Give a new teammate just enough context to place the
+       product and the people using it. Say what they need to do and what
+       could go wrong today. Don't explain the problem by listing missing
+       technologies or controls.
+     - **Solution:** Follow one typical request or action from start to
+       outcome. Say who does what in plain words. Name a component only if
+       its role matters to the story, and explain that role when it appears.
+     - **Check before publishing:** With Technical details collapsed, can
+       a newcomer explain what the product does in this context, what
+       problem this slice solves, and what changes? If not, rewrite. Move
+       ports, storage settings, and implementation terminology into
+       Technical details unless the reader needs them to understand the
+       behavior.
+     Keep
      `## Notes` to 1–3 short bullets with one fact per bullet (`Status`, plus
      only active `Gate` or `Blocked by`—omit cleared/`None` fields and put
      evidence links in `📋 Project metadata`). Collapse
