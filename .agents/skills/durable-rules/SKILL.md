@@ -7,7 +7,7 @@ description: >-
   context friction; when the user asks what should be codified so it
   doesn't happen again; or at the end of a plan or piece of work.
 disable-model-invocation: true
-argument-hint: "[steering]"
+argument-hint: "[--papercuts] [steering]"
 metadata:
   model-tier: moderate
 ---
@@ -21,8 +21,11 @@ text you propose.
 ## Workflow
 
 1. **Read the source.** When run alone, read the session transcript or logs on
-   this machine, defaulting to the current session. When called at the end of
-   another skill, use its findings, recent prompts, and the agent's behaviour.
+   this machine, defaulting to the current session, plus
+   `~/.agents/papercuts.jsonl` when it exists. Pass `--papercuts` to triage
+   logged papercuts directly (grouping recurring entries by skill or tool)
+   without reading a full transcript. When called at the end of another skill,
+   use its findings, recent prompts, and the agent's behaviour.
    Read the source end to end.
 2. **Find candidates in every category.** If nothing durable surfaced, say so
    and stop.
@@ -39,7 +42,9 @@ text you propose.
    - **Information access:** Missing feeds that forced guessing, such as dev
      server logs or read-only third-party access.
    - **Skill behaviour:** A skill that misfired or a repeated workflow with no
-     skill.
+     skill. For skill regressions or edge cases, also propose adding a fixed
+     case to `.agents/skills/<skill>/evals/cases.json` per
+     [eval](../eval/SKILL.md).
 3. **Choose a destination.** Route every candidate using **Where things go**
    below. Update an existing file that covers the topic before proposing a
    new one.
@@ -47,7 +52,8 @@ text you propose.
    destination for each. Write only after the user confirms. Edit source repos
    only—never installed copies (`~/.agents/`, `~/.claude/`) or files with a
    `generated` banner. Then regenerate with `make rules` or `make` in that
-   repo.
+   repo. If triaged from `~/.agents/papercuts.jsonl`, ask before pruning
+   resolved entries with [papercut-log](../papercut-log/SKILL.md).
 
 ## Where things go
 

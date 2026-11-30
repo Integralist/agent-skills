@@ -257,6 +257,10 @@ check-code-review:
 check-pr-monitor:
 	@node --test .agents/skills/pr-monitor/tests/pr-state.test.mjs
 
+.PHONY: check-papercut
+check-papercut:
+	@node --test .agents/skills/papercut-log/tests/log-papercut.test.mjs
+
 .PHONY: check-execute-plan
 check-execute-plan:
 	@node --test .agents/skills/execute-plan/tests/contracts.test.mjs
