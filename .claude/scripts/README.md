@@ -11,6 +11,22 @@ and calculates cost using hardcoded per-million-token pricing (input, output,
 cache read, cache creation). Appends a one-line summary to
 `~/.claude/session-costs.log`.
 
+When `node` is available, it also invokes `skill-costs.mjs` to append
+per-skill invocation and cost deltas (skill name, trigger source, turn count,
+tokens, and cost—no prompts or file contents) to `~/.claude/skill-costs.jsonl`.
+
+## `skill-costs.mjs`
+
+Summarises per-skill spend and flags unused model-invocable skills from
+`~/.claude/skill-costs.jsonl`:
+
+```bash
+node ~/.claude/scripts/skill-costs.mjs report
+node ~/.claude/scripts/skill-costs.mjs report --days=14
+```
+
+Run `make check-skill-costs` in the repo to execute its unit tests.
+
 ### Querying the cost log
 
 Add this shell function to query daily costs from the log:

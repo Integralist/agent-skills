@@ -51,4 +51,8 @@ if [ -f "$transcript_file" ]; then
   formatted_cost=$(printf "%.4f" "$cost_val")
 
   echo "$(date -Iseconds) session=$session_id total_cost=\$$formatted_cost session_log=~/.claude/debug/$session_id.txt $json_stats" >> "$HOME/.claude/session-costs.log"
+
+  if command -v node >/dev/null && [ -f "$HOME/.claude/scripts/skill-costs.mjs" ]; then
+    node "$HOME/.claude/scripts/skill-costs.mjs" log "$transcript_file" --session="$session_id" >/dev/null 2>&1 || true
+  fi
 fi

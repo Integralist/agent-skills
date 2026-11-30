@@ -244,6 +244,10 @@ check-rules:
 check-install:
 	@node --test scripts/tests/install.test.mjs scripts/tests/install-pi-packages.test.mjs scripts/tests/install-pi-cli.test.mjs
 
+.PHONY: check-skill-costs
+check-skill-costs:
+	@node --test .claude/scripts/tests/skill-costs.test.mjs
+
 .PHONY: check-skills
 check-skills:
 	@node --test scripts/tests/check-skills.test.mjs
