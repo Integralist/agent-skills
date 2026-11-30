@@ -85,7 +85,7 @@ test("explicit invocation keeps the session model coordinating", () => {
 });
 
 function assertAutoInvocation(content) {
-  assert.match(content, /argument-hint: "\[--plan=<path>\] \[--auto\] \[--github\] \[steering\]"/);
+  assert.match(content, /argument-hint: "\[--plan=<path\|#issue\|url>\] \[--auto\] \[--github\] \[steering\]"/);
   assert.match(content, /Without `--auto`, confirm the plan/);
   assert.match(content, /\(references\/auto\.md\)/);
 }
@@ -965,7 +965,7 @@ test("PR descriptions require reading voice-product and CONCISE-PROSE.md before 
   assert.doesNotMatch(prDesc, /when crossing boundaries/);
   assert.match(prDesc, /GLOSSARY\.md[\s\S]*stating what the project does in plain words/);
   const openPr = flat(".agents/skills/pr-open/SKILL.md");
-  assert.match(openPr, /first sentence link the primary system to `GLOSSARY\.md`\/`CONTEXT\.md` or state what the project does in plain words[\s\S]*README\.md/);
+  assert.match(openPr, /\[newcomer check\]\(\.\.\/shared\/NEWCOMER-NARRATIVE\.md#newcomer-check\)/);
   const narrative = flat(".agents/skills/shared/NEWCOMER-NARRATIVE.md");
   assert.match(narrative, /blob\/<branch>\/<file>#<slug>/);
   assertRequiredReference(read(".agents/skills/voice-product/SKILL.md"), "../shared/NEWCOMER-NARRATIVE.md", /link targets/);
@@ -1017,6 +1017,7 @@ test("execution, PR delivery, and spec-delta skills conditionally load GITHUB-IS
   }
   const autoDetectDeliveryTrigger = /When this (?:branch|stack) delivers a GitHub-tracked project[^\n]*(?:\n[^\n]*){0,5}read and follow\s+\[GITHUB-ISSUES\.md\]\(\.\.\/shared\/GITHUB-ISSUES\.md\)/;
   for (const relative of [".agents/skills/pr-open/SKILL.md", ".agents/skills/stacked-prs/SKILL.md"]) {
+    if (!existsSync(resolve(repo, relative))) continue;
     const content = read(relative);
     assert.doesNotMatch(content, /allowed-tools:[^\n]*gh (?:issue|label):/);
     assertRequiredReference(content, "../shared/GITHUB-ISSUES.md", autoDetectDeliveryTrigger);

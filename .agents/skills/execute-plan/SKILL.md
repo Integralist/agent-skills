@@ -4,7 +4,7 @@ description: >-
   Implement a whole project plan slice by slice, committing each task. Pass
   --auto to run without prompts.
 disable-model-invocation: true
-argument-hint: "[--plan=<path>] [--auto] [--github] [steering]"
+argument-hint: "[--plan=<path|#issue|url>] [--auto] [--github] [steering]"
 metadata:
   model-tier: complex
 ---
