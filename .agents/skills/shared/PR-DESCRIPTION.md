@@ -22,14 +22,14 @@ Use this template even when the repo ships its own PR template, while honoring
 stricter target-repo `AGENTS.md` rules (such as one-way-door declarations):
 
 ````md
-## Problem
+## 🔍 Problem
 
 <1–2 short, blank-line-separated paragraphs: open with the primary system—linked
 to its `GLOSSARY.md` or `CONTEXT.md` heading if present, else `<System name>
 (<what the project does in plain words>)`—and a concrete user or system
 example; then show what is missing or wrong, who it affects, and why it matters.>
 
-## Solution
+## 💡 Solution
 
 <1–2 short, blank-line-separated paragraphs (or up to 5 short bullets):
 continue the example by showing what happens differently and why it matters.
