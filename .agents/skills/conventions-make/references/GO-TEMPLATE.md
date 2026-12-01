@@ -26,6 +26,7 @@ needed, and add `.env.mk` to `.gitignore`.
 #
 # Standalone Go tools (not bundled in golangci-lint, managed via GO_TOOLS):
 #
+#   - gohawk      (concurrency and resource-lifecycle analysis)
 #   - govulncheck (vulnerability scanning)
 
 # Load per-developer overrides (gitignored)
@@ -50,6 +51,7 @@ GOLANGCI_LINT_FLAGS ?=                                 ## Extra flags passed to 
 # Standalone Go tools tracked via `go get -tool` (or `go install` when GO_TOOL_PREFIX is empty).
 # Never add golangci-lint here; install its official release binary via tools-install.
 GO_TOOLS ?= \
+	github.com/kojah/gohawk \
 	golang.org/x/vuln/cmd/govulncheck
 
 # ─── Utilities ───────────────────────────────────────────────────────────────
@@ -85,7 +87,7 @@ help: ## Display available targets and variables
 ci-check: ci-lint test ## Run all CI checks locally (lint, vuln scan, and tests)
 
 .PHONY: ci-lint
-ci-lint: go-lint go-vuln ## Run CI static analysis and vulnerability scan
+ci-lint: go-hawk go-lint go-vuln ## Run CI static analysis, concurrency/resource checks, and vuln scan
 
 # ─── Go Quality & Tests (A-Z) ────────────────────────────────────────────────
 
@@ -102,6 +104,10 @@ go-fix: ## Run go fix modernizers (opts: DIFF=true, GO_PACKAGES)
 .PHONY: go-fmt
 go-fmt: tools-config ## Format Go files with golangci-lint fmt: gci, goimports, gofumpt (opts: DIFF=true, GO_PACKAGES)
 	golangci-lint fmt $(if $(filter true,$(DIFF)),--diff) $(GO_PACKAGES)
+
+.PHONY: go-hawk
+go-hawk: ## Analyze Go concurrency and resource lifecycle with gohawk (opts: GO_PACKAGES)
+	$(GO_TOOL_PREFIX) gohawk $(GO_PACKAGES)
 
 .PHONY: go-lint
 go-lint: tools-config ## Lint Go code and check formatting with golangci-lint (opts: FIX=true, GOLANGCI_LINT_FLAGS, GO_PACKAGES)

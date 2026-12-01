@@ -65,7 +65,7 @@ When creating or overhauling a Go project's `Makefile`, read and adapt
 
 ## Tool management
 
-- Group standalone Go tools (such as `govulncheck`) in a `GO_TOOLS` variable
+- Group standalone Go tools (such as `gohawk` and `govulncheck`) in a `GO_TOOLS` variable
   and invoke them through `GO_TOOL_PREFIX ?= go tool`.
   - When `GO_TOOL_PREFIX` is non-empty, `tools-install` / `tools-update` run
     `go get -tool <pkg>@latest` so versions are pinned in `go.mod` and run via
