@@ -19,7 +19,7 @@ needed, and add `.env.mk` to `.gitignore`.
 #
 #      - Formatters (formatters: in .golangci.yml):
 #        gci (import order: std -> 3rd-party -> github.com/fastly -> local),
-#        goimports, and gofumpt (with extra-rules).
+#        goimports, and gofumpt (with extra rules).
 #
 #   2. go fix — built into the Go toolchain; runs modernizer analyzers with
 #      in-place fixes or unified diff checks (-diff).
@@ -107,7 +107,7 @@ go-fmt: tools-config ## Format Go files with golangci-lint fmt: gci, goimports, 
 
 .PHONY: go-hawk
 go-hawk: ## Analyze Go concurrency and resource lifecycle with gohawk (opts: GO_PACKAGES)
-	$(GO_TOOL_PREFIX) gohawk $(GO_PACKAGES)
+	$(strip $(GO_TOOL_PREFIX)) gohawk $(GO_PACKAGES)
 
 .PHONY: go-lint
 go-lint: tools-config ## Lint Go code and check formatting with golangci-lint (opts: FIX=true, GOLANGCI_LINT_FLAGS, GO_PACKAGES)
@@ -123,7 +123,7 @@ go-test-bench: ## Run Go benchmark tests (opts: GO_PACKAGES)
 
 .PHONY: go-vuln
 go-vuln: ## Scan Go dependencies and code for vulnerabilities (govulncheck)
-	$(GO_TOOL_PREFIX) govulncheck $(GO_PACKAGES)
+	$(strip $(GO_TOOL_PREFIX)) govulncheck $(GO_PACKAGES)
 
 # ─── Tool Management (A-Z) ───────────────────────────────────────────────────
 
@@ -132,8 +132,8 @@ go-vuln: ## Scan Go dependencies and code for vulnerabilities (govulncheck)
 .PHONY: tools-config
 tools-config: ## Ensure a .golangci.yml exists (repo or ~), fetching baseline if missing
 	@if ! golangci-lint config path >/dev/null 2>&1; then \
-		echo "No .golangci.yml found; fetching baseline to $(GOLANGCI_LINT_CONFIG_DEST)..."; \
-		curl -fsSL "$(GOLANGCI_LINT_CONFIG_URL)" -o "$(GOLANGCI_LINT_CONFIG_DEST)"; \
+		echo "No .golangci.yml found; fetching baseline to $(strip $(GOLANGCI_LINT_CONFIG_DEST))..."; \
+		curl -fsSL "$(strip $(GOLANGCI_LINT_CONFIG_URL))" -o "$(strip $(GOLANGCI_LINT_CONFIG_DEST))"; \
 	fi
 
 # When GO_TOOL_PREFIX is set (default: `go tool`), tools are pinned in go.mod
@@ -142,7 +142,7 @@ tools-config: ## Ensure a .golangci.yml exists (repo or ~), fetching baseline if
 # onto PATH so zero-dependency modules can keep go.mod untouched.
 .PHONY: tools-install
 tools-install: ## Install latest golangci-lint, baseline config, and GO_TOOLS
-	curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh | sh -s -- -b $(GOLANGCI_LINT_BIN_DIR)
+	curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh | sh -s -- -b "$(strip $(GOLANGCI_LINT_BIN_DIR))"
 	@$(MAKE) tools-config
 ifneq ($(strip $(GO_TOOL_PREFIX)),)
 	@$(foreach tool,$(GO_TOOLS),go tool | grep -q "$(tool)" || go get -tool "$(tool)"@latest;)
@@ -152,7 +152,7 @@ endif
 
 .PHONY: tools-update
 tools-update: ## Update golangci-lint and GO_TOOLS to latest
-	curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh | sh -s -- -b $(GOLANGCI_LINT_BIN_DIR)
+	curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh | sh -s -- -b "$(strip $(GOLANGCI_LINT_BIN_DIR))"
 ifneq ($(strip $(GO_TOOL_PREFIX)),)
 	@$(foreach tool,$(GO_TOOLS),go get -tool "$(tool)"@latest;)
 	go mod tidy

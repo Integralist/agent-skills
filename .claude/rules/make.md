@@ -56,6 +56,8 @@ When creating or overhauling a Go project's `Makefile`, read and adapt
   hint whenever a target requires a variable.
 - Keep test flags (`GO_TEST_FLAGS ?= -race`) separate from target packages
   (`GO_PACKAGES ?= ./...`) so callers can override either independently.
+- Wrap quoted variables that carry inline `##` doc comments in
+  `$(strip $(VAR))` because GNU Make preserves trailing spaces before `#`.
 
 ## Tool management
 
