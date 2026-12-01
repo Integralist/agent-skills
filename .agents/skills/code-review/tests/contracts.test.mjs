@@ -161,7 +161,7 @@ test("evaluation cases cover selection, written rules, conflicts, and missing gu
 
 test("new evaluation fixtures produce branch changes without touching the parent repo", () => {
   const cases = JSON.parse(read(casesPath))
-    .filter(item => item.id.startsWith("conventions-") || item.id === "spec-missing-living-feature");
+    .filter(item => item.id.startsWith("conventions-") || item.id.startsWith("spec-"));
   for (const item of cases) {
     const scratch = mkdtempSync(join(tmpdir(), "review-conventions-eval-"));
     try {
@@ -247,4 +247,29 @@ test("adversarial safety reviewer runs is-it-safe without nested subagents", () 
   assert.match(protocol, /Prefer a different frontier model on the same provider/);
   assert.match(protocol, /without spawning nested subagents/);
   assert.match(protocol, /### Adversarial Safety/);
+});
+
+test("newcomer spec reviewer runs blank-slate on Gherkin diffs and hands off fixes to spec-rewrite", () => {
+  const skill = flat(skillPath);
+  const protocol = flat(protocolPath);
+  const conventions = flat(conventionsPath);
+  const specFormat = flat(".agents/skills/shared/SPEC-FORMAT.md");
+  const specRewrite = read(".agents/skills/spec-rewrite/SKILL.md");
+
+  assert.match(specFormat, /## Newcomer check/);
+  assert.doesNotMatch(specRewrite, /^disable-model-invocation:/m);
+  assert.match(skill, /separate read-only blank-slate newcomer spec reviewer/);
+  assert.match(skill, /read and follow \[spec-rewrite\]\(\.\.\/spec-rewrite\/SKILL\.md\)/);
+  assert.match(protocol, /newcomer spec reviewer.*blank-slate briefing/);
+  assert.match(protocol, /Withhold.*DIFF_PATH.*CONTEXT_PATH/);
+  assert.match(protocol, /8\. \*\*Newcomer spec clarity:\*\*/);
+  assert.match(protocol, /SPEC-FORMAT\.md#newcomer-check/);
+  assert.match(protocol, /\[spec-rewrite\]\(\.\.\/\.\.\/spec-rewrite\/SKILL\.md\)/);
+  assert.match(conventions, /SPEC-FORMAT\.md.*voice-product/);
+
+  const cases = JSON.parse(read(casesPath));
+  const clarityCase = cases.find(item => item.id === "spec-newcomer-clarity");
+  assert.ok(clarityCase, "missing evaluation case: spec-newcomer-clarity");
+  assert.ok(clarityCase.setup.length > 0);
+  assert.ok(clarityCase.checks.length >= 3);
 });

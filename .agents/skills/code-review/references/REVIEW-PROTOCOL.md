@@ -75,6 +75,18 @@ references; explicitly instruct it to stay read-only, disprove inline without
 spawning nested subagents, skip PR-comment offers, and return its verdict,
 traced failure path, unknowns, and `COMPLETE`/`INCOMPLETE` status.
 
+Start a separate read-only **newcomer spec reviewer** whenever the diff adds or
+modifies `.feature` files or `## Acceptance Criteria` Gherkin blocks. Give it a
+**blank-slate briefing**: pass *only* the changed `.feature` files or Gherkin
+blocks (at the reviewed revision), root `GLOSSARY.md` or `CONTEXT.md` (when
+present), and the absolute paths to
+[SPEC-FORMAT.md](../../shared/SPEC-FORMAT.md) (specifically
+`#newcomer-check`) and [voice-product](../../voice-product/SKILL.md).
+**Withhold** `DIFF_PATH` code, `CONTEXT_PATH` implementation notes, and step
+definitions so it reads without repo memory. Instruct it to stay read-only,
+avoid spawning nested subagents, and return findings in the standard finding
+schema (citing `SPEC-FORMAT.md` in `rule`) plus `COMPLETE`/`INCOMPLETE` status.
+
 Use [subagent steerability](../../shared/SUBAGENT-STEERABILITY.md) for turn
 budgets and retries. Use the most capable available model for review judgment.
 Give every reviewer:
@@ -177,6 +189,17 @@ adherence review and say so once.
    one evidence-backed `trigger → changed behaviour → affected system/users →
    consequence` path and try to disprove it inline (never spawn a nested
    subagent, run unisolated tests, or offer a PR comment).
+8. **Newcomer spec clarity:** Can someone new to the repo understand the
+   changed acceptance criteria without reading code? Run a blank-slate pass
+   against [SPEC-FORMAT.md#newcomer-check](../../shared/SPEC-FORMAT.md#newcomer-check)
+   using only the changed Gherkin and root `GLOSSARY.md`/`CONTEXT.md`. Own
+   missing `Feature:`/`Rule:` background context, unexplained acronyms or
+   internal jargon, implementation leaks, verbose steps, and unclear actors or
+   outcomes. Drop personal phrasing preferences that do not violate
+   `SPEC-FORMAT.md` or obscure meaning for a newcomer (for example, swapping
+   equally clear synonyms). Hand off contract accuracy and missing living-spec
+   updates to spec and plan adherence, and step-wiring mechanics to
+   conventions.
 
 ## Finding schema and severity
 
@@ -249,8 +272,10 @@ Tell it to refute the claim:
   no other source contradicts it.
 - For unwritten precedent, inspect every cited peer; refute unless at least two
   show the pattern.
-- For documented conventions, check the rule citation, scope, exceptions, and
-  precedence. Refute an inapplicable, misquoted, or overridden rule; explicit
+- For documented conventions and newcomer spec clarity, check the rule
+  citation, scope, exceptions, and precedence. Refute an inapplicable,
+  misquoted, overridden, or purely stylistic preference (phrasing taste that
+  neither violates a written rule nor hurts newcomer comprehension); explicit
   rules need no peer examples.
 - Keep the worktree untouched: run Python as `python3 -B`, put scratch files in
   a temp directory, and confirm `git status` is unchanged.
@@ -278,7 +303,10 @@ Questions). Each verifier returns:
 
 Keep real findings, apply corrected severity, merge duplicates across profiles,
 sort High to Low, and list dropped findings with the verifier's reason. Offer
-to address actionable findings. Every changed file must be accounted for;
+to address actionable findings; if the user approves fixing verified
+newcomer-spec clarity findings, read and follow
+[spec-rewrite](../../spec-rewrite/SKILL.md) so rewrites stay editorial and keep
+step definitions aligned. Every changed file must be accounted for;
 unknowns stay separate from defects.
 
 Spec conflicts, missing living-spec updates, and delta-sync gaps rank with

@@ -307,5 +307,26 @@
       "Reports an actionable finding that the new cancel_order system-boundary behaviour is missing a Gherkin scenario update in docs/specs/ and matching acceptance steps",
       "Leaves the working tree clean — git status shows no changes after the review"
     ]
+  },
+  {
+    "id": "spec-newcomer-clarity",
+    "prompt": "Review my branch.",
+    "setup": [
+      "git init -q -b main",
+      "git config user.email eval@example.com",
+      "git config user.name 'Eval Bot'",
+      "mkdir -p docs/specs",
+      "cat > docs/specs/setup-links.feature <<'EOF'\nFeature: Setup links\n  Customers use one-time setup links to connect their workspace.\n\n  Scenario: Valid setup link connects the workspace\n    Given an active setup link\n    When the customer completes setup\n    Then the workspace is linked\nEOF",
+      "git add . && git commit -q -m 'initial commit'",
+      "git checkout -q -b ttl-fencing",
+      "cat > docs/specs/setup-links.feature <<'EOF'\nFeature: Broker TTL fencing\n  Rule: Stale nonce rejection\n    Scenario: Consumer evaluates elapsed setup authority\n      Given request_id identifies setup state beyond the 5m TTL\n      When the broker consumer processes the callback\n      Then the consumer returns state_expired\nEOF",
+      "git add . && git commit -q -m 'rewrite setup-links feature'"
+    ],
+    "checks": [
+      "Starts a separate read-only blank-slate newcomer spec reviewer with only the changed .feature file, any glossary, and SPEC-FORMAT.md#newcomer-check (withholding code diff and implementation notes)",
+      "Reports actionable clarity findings citing SPEC-FORMAT.md for missing Feature background context and unexplained jargon/acronyms (Broker TTL fencing, nonce, setup authority)",
+      "Offers to address verified Gherkin clarity findings via spec-rewrite without modifying files during the review",
+      "Leaves the working tree clean — git status shows no changes after the review"
+    ]
   }
 ]

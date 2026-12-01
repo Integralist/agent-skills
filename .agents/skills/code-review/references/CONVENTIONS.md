@@ -15,7 +15,10 @@ apply even when a file has no language-specific suffix.
 - Living specs (`docs/specs/`), acceptance suites, steps, runners, and
   Makefile and shell acceptance workflows: load
   [conventions-acceptance-tests](../../conventions-acceptance-tests/SKILL.md)
-  alongside any language conventions.
+  alongside any language conventions. When `.feature` files or Gherkin
+  acceptance criteria change, also include
+  [SPEC-FORMAT.md](../../shared/SPEC-FORMAT.md) and
+  [voice-product](../../voice-product/SKILL.md).
 
 Include other available conventions-* skills only when their scope applies;
 this list is a starting point, not an allowlist. Inspect file contents and
