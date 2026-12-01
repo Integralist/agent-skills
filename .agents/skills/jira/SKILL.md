@@ -12,7 +12,10 @@ metadata:
 
 Manage Jira issues through the Atlassian MCP server. Change an issue only in
 the way the user asked, and report a change as done only after reading it
-back.
+back. Use the Atlassian MCP server's tools (prefixed by your harness, such as
+`mcp__atlassian__*` or `atlassian_*`). On Atlassian MCP v2, primary tools are
+exposed directly; deferred lookup tools are reached through `discover` (which
+returns `toolSchema`) and `executeRead`.
 
 **Configuration.** Check the environment before asking the user:
 `JIRA_BASE_URL` (or `ATLASSIAN_BASE_URL`) for the site, such as
@@ -27,53 +30,52 @@ defaults to `Task`. Strip trailing slashes. The bare hostname is the
    search. If it could be create or edit, ask before changing anything. Done
    when you know the operation.
 2. **Resolve the site.** Use the hostname from `JIRA_BASE_URL` or a URL the
-   user gave. Otherwise call `atlassian_getAccessibleAtlassianResources`, and
+   user gave. Otherwise call `getAccessibleAtlassianResources`, and
    ask which site if it returns several and none matches the environment.
    Done when you have a `cloudId`.
 3. **Resolve the project and type** (for create). Take the project from the
    prompt or issue key, then the environment, then
-   `atlassian_getVisibleJiraProjects` and the user. Take the type from the
-   prompt (Bug, Story, Epic, Spike), then `JIRA_DEFAULT_ISSUE_TYPE`, then
-   `Task`, and check it exists with
-   `atlassian_getJiraProjectIssueTypesMetadata`; if it doesn't, offer the
-   project's valid types. Done when you have the project key and the type's
-   `id`.
+   `listJiraProjects` (via `discover` + `executeRead`) and the user. Take the
+   type from the prompt (Bug, Story, Epic, Spike), then
+   `JIRA_DEFAULT_ISSUE_TYPE`, then `Task`, and check it exists with
+   `listJiraProjectIssueTypesMetadata` (via `discover` + `executeRead`); if it
+   doesn't, offer the project's valid types. Done when you have the project key
+   and the type's `id`.
 4. **Find the Acceptance Criteria field.** For a fetched issue, look in the
-   `names` map from `atlassian_getJiraIssue` for a key matching "Acceptance
+   `names` map from `getJiraIssue` for a key matching "Acceptance
    Criteria", case-insensitively. Otherwise call
-   `atlassian_getJiraIssueTypeMetaWithFields` with `cloudId`,
-   `projectIdOrKey`, `issueTypeId`, and `requiredFieldsOnly: false`, since
-   `true` hides optional custom fields. Done when you have its
-   `customfield_*` key, or know there isn't one; if discovery fails, treat it
-   as none.
+   `getJiraIssueTypeMetaWithFields` (via `discover` + `executeRead`, following
+   its `toolSchema`) including optional fields (not required-only, which hides
+   optional custom fields). Done when you have its `customfield_*` key, or
+   know there isn't one; if discovery fails, treat it as none.
 5. **Check for duplicates** before creating, with
-   `atlassian_searchJiraIssuesUsingJql` and a query like
+   `searchJiraIssuesUsingJql` and a query like
    `project = "<KEY>" AND text ~ "<keywords>"`. Done when none match, or
    you've shown the matches and the user has said to go ahead.
 6. **Make the change:**
-   - **Create** with `atlassian_createJiraIssue`, passing `cloudId`,
-     `projectKey`, `issueTypeName`, `summary`, `description`,
-     `contentFormat: "markdown"`, and, as needed, `assignee_account_id` and
-     `additional_fields` for custom fields, labels, and components.
+   - **Create** with `createJiraIssue`, passing the site `cloudId`, project,
+     issue type, summary, Markdown description, and (as needed) assignee,
+     custom fields, labels, and components per the tool schema.
    - **Edit:** fetch the issue with only the fields you need (omit `fields`
      for the defaults, and never use `["*all"]`, which floods the context
      with custom fields). Keep existing text and fields unless asked to
-     overwrite them. Call `atlassian_editJiraIssue` with standard and
+     overwrite them. Call `editJiraIssue` with standard and
      `customfield_*` fields in `fields`, and `null` to clear one.
    - **Assign:** for "me", get the `account_id` from
-     `atlassian_atlassianUserInfo`; for anyone else, resolve it with
-     `atlassian_lookupJiraAccountId`. Pass `assignee_account_id` on create,
-     or `{"fields": {"assignee": {"accountId": "<id>"}}}` on edit.
+     `atlassianUserInfo`; for anyone else, resolve it with
+     `lookupJiraAccountId` (via `discover` + `executeRead`). Pass the
+     assignee on create, or `{"fields": {"assignee": {"accountId": "<id>"}}}`
+     on edit.
    - **Transition:** never guess a transition ID. Get them from
-     `atlassian_getTransitionsForJiraIssue`, match the target status by
-     name, and call `atlassian_transitionJiraIssue` with
-     `{"transition": {"id": "<id>"}}`. If the status isn't reachable from
-     the current one, show the available transition names.
+     `listJiraIssueTransitions` (via `discover` + `executeRead`), match the
+     target status by name, and call `transitionJiraIssue` with the matching
+     transition ID per the tool schema. If the status isn't reachable from the
+     current one, show the available transition names.
 
    Done when the call succeeds.
 7. **Verify and report.** For an edit of standard fields only, check the
-   issue `atlassian_editJiraIssue` returned. Otherwise call
-   `atlassian_getJiraIssue` with just the changed fields plus `status` and
+   issue `editJiraIssue` returned. Otherwise call
+   `getJiraIssue` with just the changed fields plus `status` and
    `assignee`. Done when the read-back matches and you've reported the key,
    browse URL, assignee, and status.
 
