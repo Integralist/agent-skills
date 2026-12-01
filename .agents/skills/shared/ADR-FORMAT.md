@@ -55,14 +55,53 @@ and in that project's README. A system-wide decision goes in
 `docs/adr/ADR-<NNNN>.md`. The filename is the ID only and the title lives in
 the heading, so renaming a decision never moves its file.
 
-**Registry.** `docs/adr/README.md` has one row per ADR, wherever it lives.
-Create it, and `docs/adr/`, with the repository's first ADR.
+**When a decision changes.** The code shows what the system does; the ADR
+records why. If the replacement meets the ADR threshold, write a new ADR.
+Explain in Options Considered why the previous approach was dropped and link
+to the old ADR. In the same change, mark the old ADR `Superseded by ADR-NNNN`,
+link to the replacement, and move its registry row to Historical. If the
+decision is retired without a replacement ADR, mark it `Deprecated` and
+record why. Keep the old file at its original path.
+
+**Registry.** Create `docs/adr/README.md` with the repository's first ADR.
+List Proposed and Accepted ADRs under Current. List Deprecated and Superseded
+ADRs under Historical, linking to the replacement where one exists.
+
+**Selective cleanup.** Don't delete an ADR because it's old. Delete it only
+if it duplicates another record or never captured a meaningful trade-off.
+Before deleting, preserve any unique rationale and update local links.
+Keep its ID under Historical, mark the row `Removed`, and link to the
+remaining record if there is one. Include removed IDs when assigning new IDs.
 
 ```md
 | ID | Summary | File |
 | --- | --- | --- |
 | ADR-0001 | {Concise summary} | [{Decision title}](../../projects/{project}/ADR-0001.md) |
 ```
+
+## Audit and prune existing ADRs
+
+Start read-only. Follow the repository's rules for where decisions live, what
+governs, and who approves changes. Do not rename or renumber records as part
+of an audit. For a large collection, inventory it first and review one
+capability at a time.
+
+1. **Inventory.** Compare the registry with the ADR files, including project
+   decision records. Find references by ID, filename, and link. Note missing
+   entries, pending amendments, and records cited by requirements or controls.
+2. **Check what still governs.** Read each record and its amendments. Apply
+   the three tests under **When to write one** to each decision, not just the
+   file. Check the governing spec, design, or replacement and its approval.
+   Code can show drift; it does not prove a decision was retired.
+3. **Recommend an action.** Keep governing decisions. Trim repeated detail
+   while keeping the rationale and pointing to its authoritative source.
+   Archive retired decisions under Historical without moving the files.
+   Recommend removal only under **Selective cleanup**. If authority or
+   approval is unclear, keep the record and flag what needs confirmation.
+4. **Report before editing.** For each record, give its status, recommendation,
+   evidence, and any affected references or approval needed. Get approval for
+   the proposed batch. After applying it, check the registry, links, citations,
+   and any governing specs with the repository's checks.
 
 **Numbering.** IDs are repository-wide and zero-padded.
 

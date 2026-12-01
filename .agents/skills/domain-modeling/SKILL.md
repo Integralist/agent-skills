@@ -5,7 +5,9 @@ description: >-
   `GLOSSARY.md`, updating a legacy `CONTEXT.md`, or writing an ADR, even when
   the request is simply to write or update the file; when the user wants to
   pin down domain terminology or a ubiquitous language, record an architectural
-  decision; or when another skill needs to maintain the domain model.
+  decision; when auditing or pruning existing ADRs; or when another skill
+  needs to maintain the domain model.
+argument-hint: "[--audit-adrs] [steering]"
 metadata:
   model-tier: complex
   source: https://github.com/mattpocock/skills/blob/658d53e6ded8cc0eaa26a96e0580bee9381ca0e3/skills/engineering/grill-with-docs/SKILL.md
@@ -16,6 +18,12 @@ Build the domain model while designing: challenge terms, test them against
 edge cases, and record settled vocabulary and decisions as they happen. This
 skill changes the model; any skill may read `GLOSSARY.md` for vocabulary
 without invoking it.
+
+With `--audit-adrs` or an explicit request to audit or prune existing ADRs,
+run only [Audit and prune existing ADRs](../shared/ADR-FORMAT.md#audit-and-prune-existing-adrs).
+Use steering to narrow the scope. Return recommendations and wait for approval
+before editing. Without the flag or an explicit request, follow the normal
+domain-modeling workflow.
 
 ## Files
 
