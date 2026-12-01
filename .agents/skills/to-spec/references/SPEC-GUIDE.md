@@ -22,7 +22,8 @@ Before handoff, verify:
 2. Every obligation is stated once (linked elsewhere), and Research is
    separate from Open Questions.
 3. IDs, timing, and failure codes are exact, each `Rule` matches its child
-   scenarios, and setup stays in `Given`.
+   scenarios, setup stays in `Given`, and the Acceptance Criteria Gherkin
+   passes [SPEC-FORMAT.md#newcomer-check](../../shared/SPEC-FORMAT.md#newcomer-check).
 4. Check request coverage using
    [PROJECT-INTENT.md](../../shared/PROJECT-INTENT.md)'s handoff check.
 

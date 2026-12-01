@@ -13,11 +13,15 @@ read-only subagents per
 1. **Newcomer reader (spec-only lens):** Read only the spec, root
    `GLOSSARY.md` (or `CONTEXT.md`),
    [voice-product](../../voice-product/SKILL.md),
-   [CONCISE-PROSE.md](../../shared/CONCISE-PROSE.md), and
-   [SPEC-GUIDE.md](../../to-spec/references/SPEC-GUIDE.md)—ignoring code,
+   [CONCISE-PROSE.md](../../shared/CONCISE-PROSE.md),
+   [SPEC-FORMAT.md#newcomer-check](../../shared/SPEC-FORMAT.md#newcomer-check),
+   and [SPEC-GUIDE.md](../../to-spec/references/SPEC-GUIDE.md)—ignoring code,
    research, and `intent.md` so blind spots surface:
+   - Do `Feature:` and `Rule:` descriptions orient a newcomer to what the
+     capability does, who uses it, and why it matters?
    - Can a reader unfamiliar with the repo spot actor, action, permissions,
-     observable outcome, and open decisions without decoding shorthand?
+     observable outcome, and open decisions without decoding shorthand or
+     jargon?
    - Are technical terms and component roles explained once at first use, with
      existing responsibilities clearly separated from proposed changes?
    - Is prose plain and concise without weakening exact fields, codes, timing,

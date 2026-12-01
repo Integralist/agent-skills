@@ -19,11 +19,14 @@ directly, keep step implementations and fixtures by the test code, and select
 the suite's owned features. Empty selections, undefined steps, and pending
 steps must fail. Test single-function behaviour with ordinary unit tests.
 
-**Before writing.** Read [SPEC-FORMAT.md](../shared/SPEC-FORMAT.md) for feature
-placement and migration, and [TEST-CONTRACTS.md](../shared/TEST-CONTRACTS.md)
-for assertions. For Go/Godog wiring, also read
-[ACCEPTANCE.md](../go-testing/references/ACCEPTANCE.md). For Make/Bash workflow tests,
-read [SHELL.md](references/SHELL.md) before implementing command steps.
+**Before writing.** Read [SPEC-FORMAT.md](../shared/SPEC-FORMAT.md) for
+feature placement, migration, and plain-English scenario clarity (including its
+[newcomer check](../shared/SPEC-FORMAT.md#newcomer-check)),
+[voice-product](../voice-product/SKILL.md), and
+[TEST-CONTRACTS.md](../shared/TEST-CONTRACTS.md) for assertions. For Go/Godog
+wiring, also read [ACCEPTANCE.md](../go-testing/references/ACCEPTANCE.md). For
+Make/Bash workflow tests, read [SHELL.md](references/SHELL.md) before
+implementing command steps.
 
 **Make the code follow the feature.** Register shared `Background` steps
 first. Then group scenarios in feature-file order, with exact `Rule` and

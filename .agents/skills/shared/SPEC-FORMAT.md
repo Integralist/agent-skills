@@ -9,18 +9,26 @@ Scenarios move between them without changing their meaning.
 Use fenced `gherkin` in project Markdown and raw Gherkin in living `.feature`
 files. Each scenario tests a system boundary (API, CLI, handler); unit behaviour
 belongs in ordinary tests. For non-code work, name the command output or file
-state that proves the behaviour.
+state that proves the behaviour. Write natural-language titles, descriptions,
+and steps in [voice-product](../voice-product/SKILL.md) following
+[CONCISE-PROSE.md](CONCISE-PROSE.md).
 
 - **Declarative, not imperative.** Say what behaviour holds, not the clicks or
   calls that reach it.
 - **One behaviour per scenario.** If it needs "and then also", split it.
 - **Concrete and observable.** Name values and outcomes, never "works
   correctly".
-- **Readable titles and steps.** Use descriptive titles; add scenario IDs only
-  when an external reference requires them. Name the actor, action and
-  observable result; describe components by the role they play in the behavior.
-  If an internal name matters to the contract, state its role on first use. Keep
+- **Plain English and glossary discipline.** Use descriptive titles; add
+  scenario IDs only when an external reference requires them. Name the actor,
+  action, and observable result; describe components by the role they play.
+  Check root `GLOSSARY.md` (or legacy `CONTEXT.md`) and use canonical terms.
+  Avoid unexplained acronyms and internal jargon; when a domain or system term
+  is needed, gloss its role once in the `Feature:` or `Rule:` description. Keep
+  exact contract literals (HTTP statuses, error codes, field names, headers)
+  verbatim in quotes or values while keeping surrounding wording plain. Keep
   fixtures out of user goals unless the goal is testing or operation.
+- **Concise steps.** Cut filler, restatements of the parent `Rule:`, and setup
+  clutter that belongs in `Background` or step helpers.
 - **System behaviour, not test-harness behaviour.** Acceptance scenarios state
   system requirements, not that a test stack starts or resets. Put testing
   boundaries and stand-ins in Testing Seams, executable setup in the plan,
@@ -71,23 +79,73 @@ GOOD (separate scenarios for distinct lifecycle rules):
     Then the request is rejected with status 401
 ```
 
+Orient a newcomer in `Feature:`/`Rule:` and keep steps jargon-free while
+preserving exact contract values:
+
+```txt
+BAD (missing context + unexplained jargon):
+  Feature: Broker TTL fencing
+    Rule: Stale nonce rejection
+      Scenario: Consumer evaluates elapsed setup authority
+        Given request_id identifies setup state beyond the 5m TTL
+        When the broker consumer processes the callback
+        Then the consumer returns state_expired
+
+GOOD (plain context + exact contract literals):
+  Feature: Temporary setup links expire after five minutes
+    Customers connect their chat workspace to their account through a one-time
+    setup link. Links expire quickly so an old or leaked link cannot grant
+    access.
+
+    Rule: Expired setup links cannot start account linking
+      Scenario: Setup link older than five minutes is rejected
+        Given a setup link created more than 5 minutes ago for "request_id"
+        When the customer completes the setup callback
+        Then the request is rejected with error code "state_expired"
+        And no account link is created
+```
+
 ## Living spec
 
 Write one `Feature:` per `.feature` file, named for the capability rather than
-a delivery slice. Put concise purpose and domain context beneath `Feature:` or
-`Rule:`. Descriptions do not test requirements; express every enforceable
-contract or invariant in scenarios. Leave out project metadata, Markdown
-headings, and code fences.
+a delivery slice. Beneath `Feature:`, write 2–4 plain lines explaining what the
+capability does in the product, who uses it, and why this boundary matters so a
+newcomer can orient without reading code. Beneath `Rule:`, add 1–2 plain lines
+stating the business guarantee when the rule title alone is not self-evident.
+Descriptions do not test requirements; express every enforceable contract or
+invariant in scenarios. Leave out project metadata, Markdown headings, and code
+fences.
 
 ```gherkin
 Feature: {capability}
-  {Brief purpose and domain context.}
+  {What this capability does, who uses it, and why the boundary matters.}
 
-  Scenario: {one required behaviour}
-    Given {a relevant starting state}
-    When {an actor takes an action}
-    Then {an observable outcome or required guarantee holds}
+  Rule: {one business guarantee}
+    {Optional 1–2 plain lines of context if the title needs it.}
+
+    Scenario: {one required behaviour}
+      Given {a relevant starting state}
+      When {an actor takes an action}
+      Then {an observable outcome or required guarantee holds}
 ```
+
+## Newcomer check
+
+Reread the `.feature` file (or fenced Gherkin block) without repo memory, using
+only root `GLOSSARY.md` (or `CONTEXT.md`) alongside it:
+
+1. Does `Feature:` orient a newcomer to what the capability does, who uses it,
+   and why this boundary matters?
+2. Does each `Rule:` and `Background` provide the business context needed to
+   read its scenarios without opening source code?
+3. In every scenario, can a newcomer spot the actor, action, and observable
+   outcome in plain English without decoding unexplained acronyms, internal
+   jargon, or implementation steps?
+4. Are steps concise while keeping exact contract values (statuses, error
+   codes, field names, timing) and behaviour intact?
+
+If a newcomer would need to read code or ask what a term means to understand
+the contract, rewrite and recheck.
 
 ## One executable source
 
