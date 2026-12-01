@@ -40,7 +40,8 @@
         "plugins/portal/skills/**",
         "plugins/python-forge-pypi-pipeline/skills/**",
         "plugins/speaking/skills/**",
-        "plugins/terraform-review/skills/**"
+        "plugins/terraform-review/skills/**",
+        "plugins/trellis/skills/**"
       ]
     }
   ],
