@@ -88,7 +88,7 @@ endif
 	@$(STEP) "nord-contrast.json → ~/.pi/agent/themes/" cp .pi/agent/themes/nord-contrast.json ~/.pi/agent/themes/nord-contrast.json
 	@$(OPINJECT) "mcp.json → ~/.pi/agent/mcp.json" .pi/agent/mcp.json.tmpl ~/.pi/agent/mcp.json
 
-# Regenerate .claude/rules/{go,markdown,mermaid,python,sql,spec-delta}.md from
+# Regenerate .claude/rules/{go,make,markdown,mermaid,python,sql,spec-delta}.md from
 # their canonical skills. The skill SKILL.md bodies are the single source of
 # truth; rules differ only by frontmatter (paths: globs) and relative links
 # rewritten to go through the skills symlink. Run this after editing a

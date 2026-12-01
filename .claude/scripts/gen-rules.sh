@@ -46,6 +46,7 @@ gen() {
 }
 
 gen .agents/skills/conventions-go/SKILL.md       .claude/rules/go.md       '**/*.go'
+gen .agents/skills/conventions-make/SKILL.md     .claude/rules/make.md     '**/{Makefile,*.mk}'
 gen .agents/skills/conventions-markdown/SKILL.md .claude/rules/markdown.md '**/*.md'
 gen .agents/skills/conventions-mermaid/SKILL.md  .claude/rules/mermaid.md  '**/*.{mmd,mermaid}'
 gen .agents/skills/conventions-python/SKILL.md   .claude/rules/python.md   '**/*.py'

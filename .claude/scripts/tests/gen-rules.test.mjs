@@ -12,6 +12,7 @@ import test from "node:test";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const rules = [
   ["conventions-go", "go", "**/*.go"],
+  ["conventions-make", "make", "**/{Makefile,*.mk}"],
   ["conventions-markdown", "markdown", "**/*.md"],
   ["conventions-mermaid", "mermaid", "**/*.{mmd,mermaid}"],
   ["conventions-python", "python", "**/*.py"],
