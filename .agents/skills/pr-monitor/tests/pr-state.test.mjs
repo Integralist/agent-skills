@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fetchSnapshot, hasPendingBotReviewer, parseArgs, parsePrUrl, watchPr } from "../scripts/pr-state.mjs";
+import { fetchSnapshot, hasPendingBotReviewer, isBotPlaceholderComment, parseArgs, parsePrUrl, watchPr } from "../scripts/pr-state.mjs";
 
 function makeMockGh({
   pr = {},
@@ -208,4 +208,99 @@ test("watchPr defaults --since to start time, rejects unknown flags, and avoids 
     sleep: async (ms) => { clock += ms; },
   });
   assert.equal(res.status, "actionable");
+});
+
+test("isBotPlaceholderComment matches bot working placeholders without matching humans or final reviews", () => {
+  assert.equal(
+    isBotPlaceholderComment({
+      user: { login: "github-actions[bot]" },
+      body: "**Claude Code is working…**\n\nI'll analyze this and get back to you.",
+    }),
+    true,
+  );
+  assert.equal(
+    isBotPlaceholderComment({
+      user: { login: "coderabbitai[bot]" },
+      body: "CodeRabbit is reviewing...",
+    }),
+    true,
+  );
+  assert.equal(
+    isBotPlaceholderComment({
+      user: { login: "alice" },
+      body: "CI is working... please hold",
+    }),
+    false,
+  );
+  assert.equal(
+    isBotPlaceholderComment({
+      user: { login: "github-actions[bot]" },
+      body: "Review complete: found a bug in Makefile.",
+    }),
+    false,
+  );
+});
+
+test("watchPr ignores bot working placeholder and wakes up when that comment is edited with final review", async () => {
+  let clock = Date.parse("2026-11-20T10:00:00Z");
+  let poll = 0;
+  const res = await watchPr({
+    since: "2026-11-20T10:00:00Z",
+    quietMinutes: 2,
+    intervalSeconds: 30,
+    runGh: (args) => {
+      if (args[0] === "pr" && args[1] === "view") poll += 1;
+      const comment =
+        poll < 3
+          ? {
+              id: 77,
+              user: { login: "github-actions[bot]" },
+              created_at: "2026-11-20T10:00:05Z",
+              updated_at: "2026-11-20T10:00:05Z",
+              body: "**Claude Code is working…**\n\nI'll analyze this and get back to you.",
+            }
+          : {
+              id: 77,
+              user: { login: "github-actions[bot]" },
+              created_at: "2026-11-20T10:00:05Z",
+              updated_at: "2026-11-20T10:01:00Z",
+              body: "Found one issue in Makefile.",
+            };
+      return makeMockGh({
+        checks: [{ name: "code-review", state: poll < 3 ? "IN_PROGRESS" : "COMPLETED", bucket: poll < 3 ? "pending" : "pass", link: "", completedAt: poll < 3 ? "" : "2026-11-20T10:01:05Z" }],
+        comments: [comment],
+      })(args);
+    },
+    now: () => clock,
+    sleep: async (ms) => { clock += ms; },
+  });
+  assert.equal(res.status, "actionable");
+  assert.equal(res.reason, "new PR comment(s)");
+  assert.equal(poll, 3);
+  assert.equal(res.snapshot.comments.length, 1);
+  assert.equal(res.snapshot.comments[0].body, "Found one issue in Makefile.");
+});
+
+test("fetchSnapshot includes comments created before --since when updated_at is after --since", () => {
+  const runGh = makeMockGh({
+    comments: [
+      {
+        id: 88,
+        user: { login: "github-actions[bot]" },
+        created_at: "2026-11-20T09:59:00Z",
+        updated_at: "2026-11-20T10:01:00Z",
+        body: "Review finished: no blocking issues.",
+      },
+      {
+        id: 89,
+        user: { login: "github-actions[bot]" },
+        created_at: "2026-11-20T09:58:00Z",
+        updated_at: "2026-11-20T09:58:00Z",
+        body: "Old untouched comment.",
+      },
+    ],
+  });
+  const snap = fetchSnapshot({ since: "2026-11-20T10:00:00Z", runGh });
+  assert.equal(snap.comments.length, 1);
+  assert.equal(snap.comments[0].id, 88);
 });

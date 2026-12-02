@@ -80,6 +80,18 @@ export function hasPendingBotReviewer(reviewRequests = []) {
   });
 }
 
+export function isBotPlaceholderComment(comment) {
+  const login = String(comment?.user?.login || comment?.author || "").toLowerCase();
+  const type = String(comment?.user?.type || "").toLowerCase();
+  if (type !== "bot" && !login.endsWith("[bot]")) return false;
+  const body = String(comment?.body || "").trim();
+  if (!body || body.length > 600) return false;
+  return (
+    /^\*{0,2}[a-z0-9 _-]+ is (?:working|reviewing|analyzing)(?:…|\.{3})/i.test(body) ||
+    /i['’]ll analyze this and get back to you/i.test(body)
+  );
+}
+
 export function fetchSnapshot({ prRef = null, since = null, ignoreActor = null, runGh = defaultRunGh } = {}) {
   const sinceMs = since ? Date.parse(since) : null;
   if (since && !Number.isFinite(sinceMs)) {
@@ -175,7 +187,11 @@ export function fetchSnapshot({ prRef = null, since = null, ignoreActor = null, 
       amendmentLog = { id: c.id, body, updatedAt: c.updated_at };
       continue;
     }
-    if (!isIgnoredActor(c.user?.login) && isAfter(c.created_at, sinceMs)) {
+    if (
+      !isIgnoredActor(c.user?.login) &&
+      (isAfter(c.created_at, sinceMs) || isAfter(c.updated_at, sinceMs)) &&
+      !isBotPlaceholderComment(c)
+    ) {
       comments.push({
         id: c.id,
         user: c.user?.login || "unknown",
