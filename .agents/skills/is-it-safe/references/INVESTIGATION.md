@@ -41,9 +41,24 @@ radius, and safeguards or recovery. Drop unreachable speculation or name the
 unresolved condition.
 
 Check callers, validation, feature gates, tests, and safeguards to refute the
-candidate. Run a targeted test only if it answers a material question and
-runner configuration or authoritative docs confirm a disposable sandbox with
-no host files outside the checkout, host credentials, or production access.
+candidate. Before treating any path as merge-blocking, test two gates:
+
+- **Activation:** Does committing or merging *this* change actually enable or
+  widen the failure path? If it stays behind an off-by-default setting with no
+  deployment change, is not built or wired into a deployed artifact, or is
+  already live on the target host (so holding the PR neither prevents nor
+  undoes the harm), record it as a `🔵 **NOTE:**` on `PROCEED` instead of
+  blocking the merge.
+- **Practicality:** Is the trigger realistic in the target's actual operating
+  environment—normal use or a plausible operational fault—rather than a
+  contrived sequence, a low-impact local-dev quirk, or an assumed threat model
+  not evidenced in the repo (such as shared multi-user hosts for a single-user
+  laptop tool)? An unverified precondition is an explicit unknown, not proof
+  of a `HOLD`.
+
+Run a targeted test only if it answers a material question and runner
+configuration or authoritative docs confirm a disposable sandbox with no host
+files outside the checkout, host credentials, or production access.
 Otherwise skip it and say why.
 
 For a candidate depending on cross-module callers or safeguards, use one

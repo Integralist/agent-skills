@@ -37,15 +37,19 @@ verdicts, report format, and PR-comment attribution.
    Follow a concrete trigger → changed behaviour → affected system/users →
    consequence, including evidenced preconditions, blast radius, and
    safeguards. Drop unreachable speculation.
-4. **Try to disprove it.** Check callers, validation, feature gates, tests, and
-   safeguards. Run tests only in an evidenced disposable sandbox isolated from
-   host files, credentials, and production. For material cross-module paths,
-   use one independent read-only refuter as INVESTIGATION.md describes. Cite
-   evidence; separate facts, assumptions, and unknowns. Stop when confirmed or
+4. **Try to disprove it.** Check callers, validation, feature gates, tests,
+   and safeguards. Verify that this commit or merge actually activates the
+   risk and that the trigger is practical in the real operating environment.
+   Run tests only in an evidenced disposable sandbox isolated from host files,
+   credentials, and production. For material cross-module paths, use one
+   independent read-only refuter as INVESTIGATION.md describes. Cite evidence;
+   separate facts, assumptions, and unknowns. Stop when confirmed or
    refuted and decision-relevant unknowns are explicit.
 5. **Report.** Follow REPORT.md, verdict first. Lead with the worst outcome;
    add another only if independently material. Keep unknowns separate.
 6. **Offer a PR comment.** For a PR, ask “💬 Should I post a review comment to
    the PR?” Post nothing unless the user says yes. Then post one top-level
-   comment, not inline, using REPORT.md's attribution and verdict sections;
-   omit Model and Elapsed. If the PR can't be reached or posting fails, say so.
+   comment, not inline, starting with REPORT.md's mandatory `🤖` attribution
+   line (including on revised verdicts or follow-up drafts) followed by the
+   matching report format without Model and Elapsed. If the PR can't be
+   reached or posting fails, say so.

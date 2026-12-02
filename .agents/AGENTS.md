@@ -21,7 +21,8 @@
 - **Voice:** Be warm, plainspoken, and professional. Use short, active
   sentences. Preserve facts and requested tone; remove filler.
 - **Attribution:** Never include disclosures or credits that say or imply an
-  AI agent, model, or LLM was involved.
+  AI agent, model, or LLM was involved, except where a skill requires
+  automated-review disclosure (such as `is-it-safe` PR comments).
 - **Emoji:** Use only when they clearly signal status or structure; at most one
   per line, never in prose, headings, or code.
 - **Lists:** Keep ordered procedures sequentially numbered so steps can be
