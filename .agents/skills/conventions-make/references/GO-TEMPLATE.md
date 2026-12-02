@@ -2,8 +2,10 @@
 
 Starter `Makefile` for repositories containing Go code, using `golangci-lint`
 (v2) and `go fix`. Copy or merge into the repo's `Makefile`, fetch the baseline
-`.golangci.yml` into the repo root if missing, adjust `GO_TOOLS` or
-`.DEFAULT_GOAL` as needed, and add `.env.mk` to `.gitignore`.
+`.golangci.yml` into the repo root if missing, look up the latest stable
+release for each pinned `*_VERSION` variable (or match existing repo pins),
+adjust `GO_TOOLS` or `.DEFAULT_GOAL` as needed, and add `.env.mk` to
+`.gitignore`.
 
 <!-- markdownlint-disable MD010 MD013 -->
 ```makefile
@@ -43,17 +45,20 @@ FIX ?= false                                           ## Set FIX=true to apply 
 GO_PACKAGES ?= ./...                                   ## Go package pattern to check, test, or fix
 GO_TEST_FLAGS ?= -race                                 ## Flags passed to go test
 GO_TOOL_PREFIX ?= go tool                              ## Tool runner prefix (clear with GO_TOOL_PREFIX= to use PATH binaries)
+GOHAWK_VERSION ?= v0.8.1                               ## Pinned github.com/kojah/gohawk version
 GOLANGCI_LINT_BIN_DIR ?= $(shell go env GOPATH)/bin    ## Install directory for golangci-lint
 GOLANGCI_LINT_CONFIG_DEST ?= .golangci.yml             ## Destination when fetching baseline .golangci.yml
 GOLANGCI_LINT_CONFIG_REF ?= main                       ## Git ref (branch or commit SHA) for baseline .golangci.yml
-GOLANGCI_LINT_CONFIG_URL ?= https://raw.githubusercontent.com/Integralist/dotfiles/$(GOLANGCI_LINT_CONFIG_REF)/.golangci.yml ## URL for baseline .golangci.yml
+GOLANGCI_LINT_CONFIG_URL ?= https://raw.githubusercontent.com/Integralist/dotfiles/$(strip $(GOLANGCI_LINT_CONFIG_REF))/.golangci.yml ## URL for baseline .golangci.yml
 GOLANGCI_LINT_FLAGS ?=                                 ## Extra flags passed to golangci-lint run
+GOLANGCI_LINT_VERSION ?= v2.15.0                       ## Pinned golangci-lint release version
+GOVULNCHECK_VERSION ?= v1.9.0                          ## Pinned golang.org/x/vuln/cmd/govulncheck version
 
 # Standalone Go tools tracked via `go get -tool` (or `go install` when GO_TOOL_PREFIX is empty).
-# Never add golangci-lint here; install its official release binary via tools-install.
+# Pin explicit versions here; never add golangci-lint (install its release binary via tools-install).
 GO_TOOLS ?= \
-	github.com/kojah/gohawk \
-	golang.org/x/vuln/cmd/govulncheck
+	github.com/kojah/gohawk@$(strip $(GOHAWK_VERSION)) \
+	golang.org/x/vuln/cmd/govulncheck@$(strip $(GOVULNCHECK_VERSION))
 
 # ─── Utilities ───────────────────────────────────────────────────────────────
 
@@ -140,25 +145,18 @@ tools-config: ## Ensure a .golangci.yml exists, fetching baseline if missing
 # When GO_TOOL_PREFIX is set (default: `go tool`), tools are pinned in go.mod
 # via `go get -tool` and invoked as `go tool <name>` so every developer and CI
 # job runs the same version. Clearing GO_TOOL_PREFIX= falls back to `go install`
-# onto PATH so zero-dependency modules can keep go.mod untouched.
+# onto PATH so zero-dependency modules can keep go.mod untouched. Prefer a
+# repo-owned, sha256-verified installer (such as bin/lint-tools.sh) for
+# golangci-lint when one exists; bump versions by editing the pinned variables
+# and re-running `make tools-install`.
 .PHONY: tools-install
-tools-install: ## Install latest golangci-lint, baseline config, and GO_TOOLS
-	curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh | sh -s -- -b "$(strip $(GOLANGCI_LINT_BIN_DIR))"
+tools-install: ## Install pinned golangci-lint, baseline config, and GO_TOOLS
+	curl -sSfL "https://raw.githubusercontent.com/golangci/golangci-lint/$(strip $(GOLANGCI_LINT_VERSION))/install.sh" | sh -s -- -b "$(strip $(GOLANGCI_LINT_BIN_DIR))" "$(strip $(GOLANGCI_LINT_VERSION))"
 	@$(MAKE) tools-config
 ifneq ($(strip $(GO_TOOL_PREFIX)),)
-	@$(foreach tool,$(GO_TOOLS),go tool | grep -q "$(tool)" || go get -tool "$(tool)"@latest;)
+	@$(foreach tool,$(GO_TOOLS),go get -tool "$(tool)";)
 else
-	@$(foreach tool,$(GO_TOOLS),go install "$(tool)"@latest;)
-endif
-
-.PHONY: tools-update
-tools-update: ## Update golangci-lint and GO_TOOLS to latest
-	curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh | sh -s -- -b "$(strip $(GOLANGCI_LINT_BIN_DIR))"
-ifneq ($(strip $(GO_TOOL_PREFIX)),)
-	@$(foreach tool,$(GO_TOOLS),go get -tool "$(tool)"@latest;)
-	go mod tidy
-else
-	@$(foreach tool,$(GO_TOOLS),go install "$(tool)"@latest;)
+	@$(foreach tool,$(GO_TOOLS),go install "$(tool)";)
 endif
 
 .PHONY: tools-verify
