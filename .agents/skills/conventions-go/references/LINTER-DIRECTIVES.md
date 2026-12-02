@@ -1,7 +1,10 @@
 # Linter Suppression Directives
 
-Use the exact directive syntax each tool expects — the wrong
-form is silently ignored, leaving the warning in place.
+Use the exact directive syntax each tool expects — the wrong form is silently
+ignored, leaving the warning in place. When running Go linters through
+`golangci-lint` (including `staticcheck`, `gosec`, and `revive`), prefer
+`//nolint:<linter>[,<linter>] // <reason>` so `nolintlint` validates the
+suppression; use tool-specific directives only when invoking a standalone tool.
 
 | Tool          | Directive                                              | Scope                                     |
 | ------------- | ------------------------------------------------------ | ----------------------------------------- |

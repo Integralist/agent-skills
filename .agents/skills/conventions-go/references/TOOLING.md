@@ -5,12 +5,28 @@ tools, choosing `go fix` fixers, and looking up APIs with `go doc`.
 
 ## Installing missing tools
 
+Install `golangci-lint` (v2) through its official release installer—never via
+`go install` or `go get -tool`:
+
 ```bash
-go install mvdan.cc/gofumpt@latest
-go install github.com/incu6us/goimports-reviser/v3@latest
-go install github.com/go-critic/go-critic/cmd/go-critic@latest
-go install honnef.co/go/tools/cmd/staticcheck@latest
-go install github.com/kojah/gohawk@latest  # requires Go 1.26+
+curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh \
+  | sh -s -- -b "$(go env GOPATH)/bin"
+```
+
+Fetch the baseline `.golangci.yml` into the repo root if missing and verify it:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Integralist/dotfiles/main/.golangci.yml \
+  -o .golangci.yml
+golangci-lint config verify
+```
+
+Pin standalone Go tools in `go.mod` with `go get -tool` (or install globally
+with `go install` in zero-dependency modules):
+
+```bash
+go get -tool github.com/kojah/gohawk@latest          # requires Go 1.26+
+go get -tool golang.org/x/vuln/cmd/govulncheck@latest
 ```
 
 If an installed binary is not found on `PATH`, add `$(go env GOBIN)` (or

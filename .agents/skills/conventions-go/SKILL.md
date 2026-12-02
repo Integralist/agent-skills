@@ -26,13 +26,22 @@ Prefer `gopls` over text search/`sed` when available (`go_rename_symbol` plus
 `rg` for comments/docs/strings, `go_symbol_references` before breaking
 signatures, `go_diagnostics` for type errors).
 
-Before finishing Go changes, run on changed packages (or use the repo's
-equivalent Make/lint targets):
+Before finishing Go changes, run the repo's Make targets (`make go-fmt`,
+`make ci-lint`, `make test`) or the equivalent commands on changed packages:
 
-1. `gofumpt -l -w .`
-2. `goimports-reviser -company-prefixes "$(go list -m | cut -d/ -f1-2)" -project-name "$(go list -m)" ./...`
-3. `go vet ./...`, `go-critic check ./...`, `staticcheck ./...`, and
-   `gohawk ./path/to/pkg/...`
+1. `golangci-lint fmt ./...` (runs `gci`, `goimports`, and `gofumpt` per
+   `.golangci.yml`)
+2. `golangci-lint run ./...` (runs `govet`, `errcheck`, `staticcheck`,
+   `revive`, `gocritic`, `gosec`, `sloglint`, `modernize`, etc.)
+3. `go tool gohawk ./path/to/pkg/...` and `go tool govulncheck ./...` (drop
+   `go tool` when installed on `PATH`)
+
+Every repo containing Go code should have a repo-local `.golangci.yml`. If
+missing, fetch the baseline from
+`https://raw.githubusercontent.com/Integralist/dotfiles/main/.golangci.yml`,
+verify it with `golangci-lint config verify`, and read
+[conventions-make](../conventions-make/SKILL.md) when adding the matching
+`Makefile` targets.
 
 Preview modernizer rewrites with `go fix -diff ./path/to/pkg/...` when
 modernizing. Fix root causes over suppressions; when a suppression is needed,
