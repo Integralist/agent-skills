@@ -5,12 +5,19 @@ tools, choosing `go fix` fixers, and looking up APIs with `go doc`.
 
 ## Installing missing tools
 
-Install `golangci-lint` (v2) through its official release installer—never via
-`go install` or `go get -tool`:
+Check the latest stable release for each version below instead of copying the
+example tags verbatim (or match the versions already pinned in the repo's
+`Makefile` or installer script).
+
+Install `golangci-lint` (v2) at a pinned version—delegate to a repo's
+sha256-verified installer script (such as `bin/lint-tools.sh`) when one exists,
+or pin both the release installer tag and version—never via `go install`,
+`go get -tool`, or an unpinned `HEAD` script:
 
 ```bash
-curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh \
-  | sh -s -- -b "$(go env GOPATH)/bin"
+GOLANGCI_LINT_VERSION=v2.15.0
+curl -sSfL "https://raw.githubusercontent.com/golangci/golangci-lint/${GOLANGCI_LINT_VERSION}/install.sh" \
+  | sh -s -- -b "$(go env GOPATH)/bin" "${GOLANGCI_LINT_VERSION}"
 ```
 
 Fetch the baseline `.golangci.yml` into the repo root if missing and verify it:
@@ -21,12 +28,12 @@ curl -fsSL https://raw.githubusercontent.com/Integralist/dotfiles/main/.golangci
 golangci-lint config verify
 ```
 
-Pin standalone Go tools in `go.mod` with `go get -tool` (or install globally
-with `go install` in zero-dependency modules):
+Pin standalone Go tools at explicit versions in `go.mod` with `go get -tool`
+(or install globally with `go install` in zero-dependency modules):
 
 ```bash
-go get -tool github.com/kojah/gohawk@latest          # requires Go 1.26+
-go get -tool golang.org/x/vuln/cmd/govulncheck@latest
+go get -tool github.com/kojah/gohawk@v0.8.1          # requires Go 1.26+
+go get -tool golang.org/x/vuln/cmd/govulncheck@v1.9.0
 ```
 
 If an installed binary is not found on `PATH`, add `$(go env GOBIN)` (or
