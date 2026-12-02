@@ -19,7 +19,8 @@ wrong, who it affects, and why it matters. State missing motivation honestly.>
 material limit, with implemented work apart from future plans.>
 
 ```text
-<One small Mermaid diagram source, preferably a sequence diagram.>
+<Valid Mermaid source starting with sequenceDiagram, flowchart, or
+stateDiagram-v2; never ASCII art.>
 ```
 
 ## Notes

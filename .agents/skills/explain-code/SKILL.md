@@ -60,10 +60,13 @@ authority.
 3. **Draw the flow.** Read and follow
    [NEWCOMER-NARRATIVE.md](../shared/NEWCOMER-NARRATIVE.md) for diagram craft,
    capped at six participants or nodes. For existing code, show current flow;
-   for a test, show input, expected response, and harness assertion. Put source
-   in a fenced `text` block inside `Solution`, and skip `mmdc` rendering (show
-   source only, no images or HTML, and do not ask permission unless the user
-   requests it).
+   for a test, show input, expected response, and harness assertion. Write valid
+   Mermaid source (`sequenceDiagram` for requests or hand-offs, `flowchart` for
+   branches, or `stateDiagram-v2` for states)—never ASCII or text-art arrows.
+   Put that Mermaid source in a fenced `text` block inside `Solution` so
+   terminals keep it copyable instead of auto-rendering it, and skip `mmdc`
+   rendering (source only, no images or HTML, and do not ask permission unless
+   requested).
 4. **Write the explanation.** Read
    [EXPLANATION-TEMPLATE.md](references/EXPLANATION-TEMPLATE.md) and
    [NEWCOMER-NARRATIVE.md](../shared/NEWCOMER-NARRATIVE.md) before drafting.
@@ -80,9 +83,11 @@ authority.
      inspected repo or revision-pinned URLs; cite motivation separately when
      its source differs.
 
-   Run the newcomer check before sending, and finish when a newcomer can name
-   each component's role, follow actors and messages, explain what the code
-   does and why it helps, and say what the evidence does not establish.
+   Run the newcomer check before sending: confirm any diagram block starts with
+   a Mermaid directive (`sequenceDiagram`, `flowchart`, or `stateDiagram-v2`)
+   rather than ASCII arrows, and finish when a newcomer can name each
+   component's role, follow actors and messages, explain what the code does and
+   why it helps, and say what the evidence does not establish.
 5. **PR clarification offer.** Only for a user-selected PR, ask after the
    explanation and Sources: "Would you like me to draft a clarification
    comment for the PR author? I'll show it to you before posting." Then wait.
