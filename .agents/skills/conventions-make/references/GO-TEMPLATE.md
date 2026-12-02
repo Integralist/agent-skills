@@ -1,8 +1,9 @@
 # Go Makefile Template
 
-Starter `Makefile` for Go repositories using `golangci-lint` (v2) and
-`go fix`. Copy into a new repo, adjust `GO_TOOLS` or `.DEFAULT_GOAL` as
-needed, and add `.env.mk` to `.gitignore`.
+Starter `Makefile` for repositories containing Go code, using `golangci-lint`
+(v2) and `go fix`. Copy or merge into the repo's `Makefile`, fetch the baseline
+`.golangci.yml` into the repo root if missing, adjust `GO_TOOLS` or
+`.DEFAULT_GOAL` as needed, and add `.env.mk` to `.gitignore`.
 
 <!-- markdownlint-disable MD010 MD013 -->
 ```makefile
@@ -43,7 +44,7 @@ GO_PACKAGES ?= ./...                                   ## Go package pattern to 
 GO_TEST_FLAGS ?= -race                                 ## Flags passed to go test
 GO_TOOL_PREFIX ?= go tool                              ## Tool runner prefix (clear with GO_TOOL_PREFIX= to use PATH binaries)
 GOLANGCI_LINT_BIN_DIR ?= $(shell go env GOPATH)/bin    ## Install directory for golangci-lint
-GOLANGCI_LINT_CONFIG_DEST ?= $(HOME)/.golangci.yml     ## Destination when fetching baseline .golangci.yml
+GOLANGCI_LINT_CONFIG_DEST ?= .golangci.yml             ## Destination when fetching baseline .golangci.yml
 GOLANGCI_LINT_CONFIG_REF ?= main                       ## Git ref (branch or commit SHA) for baseline .golangci.yml
 GOLANGCI_LINT_CONFIG_URL ?= https://raw.githubusercontent.com/Integralist/dotfiles/$(GOLANGCI_LINT_CONFIG_REF)/.golangci.yml ## URL for baseline .golangci.yml
 GOLANGCI_LINT_FLAGS ?=                                 ## Extra flags passed to golangci-lint run
@@ -130,7 +131,7 @@ go-vuln: ## Scan Go dependencies and code for vulnerabilities (govulncheck)
 # Checks repo -> parent dirs -> $HOME via `golangci-lint config path`; only
 # downloads when no config is found anywhere.
 .PHONY: tools-config
-tools-config: ## Ensure a .golangci.yml exists (repo or ~), fetching baseline if missing
+tools-config: ## Ensure a .golangci.yml exists, fetching baseline if missing
 	@if ! golangci-lint config path >/dev/null 2>&1; then \
 		echo "No .golangci.yml found; fetching baseline to $(strip $(GOLANGCI_LINT_CONFIG_DEST))..."; \
 		curl -fsSL "$(strip $(GOLANGCI_LINT_CONFIG_URL))" -o "$(strip $(GOLANGCI_LINT_CONFIG_DEST))"; \

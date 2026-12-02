@@ -17,8 +17,21 @@ House deltas for `Makefile` and `*.mk` files so every repo shares a predictable,
 self-documenting CLI. In an established repo, match its existing conventions
 where they differ.
 
-When creating or overhauling a Go project's `Makefile`, read and adapt
-[GO-TEMPLATE.md](references/GO-TEMPLATE.md).
+## Go repositories
+
+Whenever a repo contains Go code (including multi-language repos) and you are
+creating or overhauling its `Makefile`:
+
+1. Read and include the Go variables (`DIFF`, `FIX`, `GO_*`, `GOLANGCI_LINT_*`)
+   and targets (`ci-check`, `ci-lint`, `go-*`, `tools-*`) from
+   [GO-TEMPLATE.md](references/GO-TEMPLATE.md).
+2. Ensure a repo-local `.golangci.yml` exists in the project root. If none is
+   present, fetch the baseline from
+   `https://raw.githubusercontent.com/Integralist/dotfiles/main/.golangci.yml`
+   (adjusting repo-specific settings such as `gci` local module prefixes if
+   needed) and run `golangci-lint config verify` when `golangci-lint` is
+   installed. No separate `revive.toml` is needed; all `revive` rules live in
+   `.golangci.yml`.
 
 ## Layout and comments
 
@@ -80,10 +93,9 @@ When creating or overhauling a Go project's `Makefile`, read and adapt
   `go get -tool` or `go install`.
 - Gate lint/format targets on a `tools-config` prerequisite that checks
   `golangci-lint config path` and fetches the baseline `.golangci.yml` to
-  `~/.golangci.yml` only when no repo or global config exists (no separate
-  `revive.toml` is needed; all `revive` rules live inside `.golangci.yml`). For
-  shared or CI repos, commit a repo-local `.golangci.yml` or pin
-  `GOLANGCI_LINT_CONFIG_REF` to a commit SHA.
+  `GOLANGCI_LINT_CONFIG_DEST` (`.golangci.yml` by default) only when no config
+  is found. Pin `GOLANGCI_LINT_CONFIG_REF` to a commit SHA if CI ever fetches
+  it instead of committing `.golangci.yml`.
 
 ## Linting
 
