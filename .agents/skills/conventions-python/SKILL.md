@@ -41,6 +41,12 @@ Pydantic field. State what it is or does and why it exists (constraint, policy,
 invariant, or caller need), describing observable effect rather than steps,
 and never restating the name.
 
+Add a brief inline why-comment above non-obvious code that protects an
+invariant a reader might otherwise "simplify" away—such as shallow-copying an
+object before mutating it, avoiding aliasing or race conditions, preserving a
+shared resource, or enforcing ordering. State what is shared, what is isolated,
+and what breaks if the step is removed.
+
 ## Types and data
 
 - Annotate all function parameters and return types. Use modern 3.12+ syntax:

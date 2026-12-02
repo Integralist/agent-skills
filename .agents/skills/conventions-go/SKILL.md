@@ -130,6 +130,12 @@ and why it exists (constraint, policy, invariant, or caller need), describing
 observable effect rather than steps, and never restating the name. Start
 exported comments with the identifier name.
 
+Add a brief inline why-comment above non-obvious code that protects an
+invariant a reader might otherwise "simplify" away—such as shallow-copying a
+struct via pointer dereference before mutating a field, avoiding aliasing or
+data races, preserving a shared resource, or enforcing ordering. State what is
+shared, what is isolated, and what breaks if the step is removed.
+
 Keep comments, identifiers, and test descriptions timeless: never reference
 point-in-time plan or delivery artifacts such as slices, phases, milestones, or
 PRs (`Slice 4`, `Phase 2`), because they lose meaning once the work lands.
