@@ -63,9 +63,9 @@ Before querying or writing to GitHub, read
    [GITHUB-OPERATIONS.md](references/GITHUB-OPERATIONS.md)) to collect PR
    metadata, CI checks, paginated unresolved inline threads, reviews, issue
    comments, and any existing amendment log in one call, then fetch failed job
-   logs for failing Actions runs. If checks or bot
-   reviews are still in flight with no actionable feedback yet, wait through
-   step 6's monitor window first and re-collect. If CI is green and no
+   logs for failing Actions runs. If checks or bot reviews are still in flight
+   with no failing checks or unresolved feedback yet, run step 6's monitor
+   window first and re-collect. If CI is green and no
    unresolved feedback exists once settled, report the clean state and stop.
 2. **Triage and verify.** Read and follow
    [FEEDBACK.md](../code-review/references/FEEDBACK.md) (and
@@ -78,8 +78,12 @@ Before querying or writing to GitHub, read
 3. **Confirm plan (unless `--auto`).** Summarize the verified fixes,
    push-backs, planned thread replies and resolutions, amendment log entry,
    and any manual bot trigger with [summarize](../summarize/SKILL.md) and wait
-   for approval. In `--auto`, stop if any blocking item is `can't verify` or
-   conflicts with prior decisions.
+   for approval. If checks or bot reviews are still in flight and no new code
+   changes are needed (only GitHub replies, resolutions, or amendment-log
+   updates), start step 6's read-only background monitor immediately—watching
+   performs no writes and needs no approval—and present the proposed GitHub
+   writes in the same reply. In `--auto`, stop if any blocking item is
+   `can't verify` or conflicts with prior decisions.
 4. **Apply, verify, commit, and push.** Implement accepted fixes (blocking
    items first), then run affected local tests and linters. Commit following
    [GIT-COMMIT.md](../shared/GIT-COMMIT.md) (stage by name, no secrets, no AI
@@ -103,8 +107,10 @@ Before querying or writing to GitHub, read
    - **Capped review bot:** If an automated review bot hit its automatic run
      cap and explicitly states a manual trigger phrase, post a new comment
      with that exact trigger phrase once after pushing.
-6. **Monitor CI and delayed bot reviews.** Run `scripts/pr-state.mjs watch`
-   (see [GITHUB-OPERATIONS.md](references/GITHUB-OPERATIONS.md)) to wait for
+6. **Monitor CI and delayed bot reviews.** Skip starting a duplicate watcher if
+   one is already running for the current `headRefOid`. Otherwise run
+   `scripts/pr-state.mjs watch` (see
+   [GITHUB-OPERATIONS.md](references/GITHUB-OPERATIONS.md)) to wait for
    active CI checks and poll every 30s in code rather than LLM turns—stopping
    after 2 minutes quiet when no bot is pending, up to 10 minutes (or
    `--post-ci-wait`) while a bot is pending, or early on new failures or

@@ -26,9 +26,10 @@ git status --porcelain
 
 `snapshot` returns one JSON object containing `pr` (with `owner`, `repo`,
 `number`, `state`, `headRefName`, `headRefOid`, `reviewRequests`), `checks`
-(grouped with `failing` and `pending` arrays), `unresolvedThreads` (paginated
-GraphQL results with node `id` and root comment `databaseId`), `reviews`,
-`comments`, and `amendmentLog` (`{id, body}` or `null`).
+(grouped with `failing` and `pending` arrays), `unresolvedThreads` (each with
+node `id`, `rootDatabaseId`, `hasNewComment`, and a flat `comments` array, not
+`comments.nodes`), `reviews`, `comments`, and `amendmentLog` (`{id, body}` or
+`null`).
 
 Stop if `state` is not `OPEN`, the checked-out branch differs from
 `headRefName`, or `git status --porcelain` is non-empty.
