@@ -6,7 +6,7 @@ description: >-
   searchable model selection. Use when the user wants to compare LLM
   benchmark scores against cost, tokens, time, price, or speed.
 disable-model-invocation: true
-argument-hint: "[--demo | --input <CSV/JSON> | --refresh] [--benchmark <key>] [--x cost|tokens|time|price|speed] [--theme anthropic|fastly]"
+argument-hint: "[--demo | --input=<CSV/JSON> | --refresh] [--benchmark=<key>] [--x=<cost|tokens|time|price|speed>] [--theme=<anthropic|fastly>]"
 metadata:
   model-tier: trivial
 ---
@@ -22,8 +22,8 @@ and its selected theme and HTML guidance, then read
 design assets; do not maintain a separate palette in this skill.
 
 1. **Choose the source.**
-   - `--demo --benchmark intelligence --x cost` gives a synthetic preview.
-   - `--input <path>` imports a CSV or JSON export; read data.md first for
+   - `--demo --benchmark=intelligence --x=cost` gives a synthetic preview.
+   - `--input=<path>` imports a CSV or JSON export; read data.md first for
      unfamiliar columns.
    - Otherwise use the Artificial Analysis API through the report command.
      It reuses a 24-hour cache, then an environment key, then the 1Password
@@ -48,7 +48,7 @@ design assets; do not maintain a separate palette in this skill.
    `$HOME/llm-stats.html`, prints the path, and opens it; a failed run
    leaves the previous file intact. Read stderr for warnings. Done when it
    exits 0; a nonzero exit means nothing was updated, so report the failure.
-   Anthropic-inspired is the default; pass `--theme fastly` only when the
+   Anthropic-inspired is the default; pass `--theme=fastly` only when the
    user requests it. Every report has a System / Light / Dark control.
 3. **Report** the HTML path first, then any warnings. Say plainly when it's
    demo data, and for real data, whether it came from the API, the cache, or

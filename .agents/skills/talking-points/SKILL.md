@@ -4,12 +4,12 @@ description: >-
   Rank the topics you and your team keep raising in Slack messages, team
   channels, and DMs. Use when preparing for a team retro or a 1:1.
 disable-model-invocation: true
-argument-hint: "[--edit] [--days N]"
+argument-hint: "[--edit] [--days=<N>]"
 metadata:
   model-tier: moderate
 ---
 
-Print the report in chat. `--days N` sets lookback (default: 14 days).
+Print the report in chat. `--days=<N>` sets lookback (default: 14 days).
 
 **Settings:** `${XDG_CONFIG_HOME:-$HOME/.config}/talking-points/config.json`.
 

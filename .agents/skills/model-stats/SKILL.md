@@ -5,7 +5,7 @@ description: >-
   page. Use when the user wants to see which providers, models, harnesses, or
   projects use their tokens and money over a period.
 disable-model-invocation: true
-argument-hint: "[--period day|week|month|year|all] [--theme anthropic|fastly]"
+argument-hint: "[--period=<day|week|month|year|all>] [--theme=<anthropic|fastly>]"
 metadata:
   model-tier: trivial
 ---
@@ -26,7 +26,7 @@ CLI. The source formats are documented in `scripts/report.py`.
    ```
 
    It writes a randomly named `/tmp/model-stats-XXXXXX.html`, prints its
-   path, and opens it. Anthropic-inspired is the default; add `--theme fastly`
+   path, and opens it. Anthropic-inspired is the default; add `--theme=fastly`
    only when requested. Every page includes a System / Light / Dark control.
    Stderr lines beginning `model-stats:` are warnings,
    including an unsuccessful price-list fetch, unreadable log, or no usage in
