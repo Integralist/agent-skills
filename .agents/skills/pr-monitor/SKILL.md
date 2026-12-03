@@ -117,7 +117,10 @@ Before querying or writing to GitHub, read
    actionable feedback:
    - **With `--loop` or inside a subagent:** Watch inline. If `--loop` has
      rounds left and new issues arrive, start the next round; otherwise
-     report the settled state.
+     report the settled state. When `watch` returns `actionable` with no
+     pending checks and no pending bot reviewers, triage the new items and
+     report—do not start a second `watch` for the same `headRefOid` unless
+     checks or a bot reviewer are still pending or you push a new commit.
    - **Top-level single pass:** Spawn a read-only background subagent
      following [SUBAGENT-STEERABILITY.md](../shared/SUBAGENT-STEERABILITY.md)
      to run that watch plus read-only triage (`steps 1–2`), waking the main

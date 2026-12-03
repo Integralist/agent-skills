@@ -241,6 +241,17 @@ export function hasNewActionableFeedback(snapshot, { since = null } = {}) {
   return null;
 }
 
+export function latestCheckCompletedAt(checks = []) {
+  let latest = null;
+  for (const check of checks) {
+    const ms = Date.parse(check?.completedAt || "");
+    if (Number.isFinite(ms) && ms > 0 && (latest == null || ms > latest)) {
+      latest = ms;
+    }
+  }
+  return latest;
+}
+
 export async function watchPr({
   prRef = null,
   since = null,
@@ -295,6 +306,7 @@ export async function watchPr({
     }
 
     if (snapshot.checks.pending.length > 0) {
+      ciSettledAt = null;
       if (currentMs >= ciDeadlineMs) {
         return finish("timeout", `CI checks still pending after ${ciWaitMinutes}m`, snapshot);
       }
@@ -302,7 +314,10 @@ export async function watchPr({
       continue;
     }
 
-    if (ciSettledAt == null) ciSettledAt = currentMs;
+    if (ciSettledAt == null) {
+      const completedAt = latestCheckCompletedAt(snapshot.checks.all);
+      ciSettledAt = completedAt != null && completedAt <= currentMs ? completedAt : currentMs;
+    }
     const windowMinutes = botPending || explicitPostCiWait ? maxWaitMinutes : quietMinutes;
     const remainingMs = ciSettledAt + windowMinutes * 60_000 - currentMs;
     if (remainingMs <= 0) {

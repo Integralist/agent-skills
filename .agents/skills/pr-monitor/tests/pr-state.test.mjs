@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fetchSnapshot, hasPendingBotReviewer, isBotPlaceholderComment, parseArgs, parsePrUrl, watchPr } from "../scripts/pr-state.mjs";
+import {
+  fetchSnapshot,
+  hasPendingBotReviewer,
+  isBotPlaceholderComment,
+  latestCheckCompletedAt,
+  parseArgs,
+  parsePrUrl,
+  watchPr,
+} from "../scripts/pr-state.mjs";
 
 function makeMockGh({
   pr = {},
@@ -303,4 +311,89 @@ test("fetchSnapshot includes comments created before --since when updated_at is 
   const snap = fetchSnapshot({ since: "2026-11-20T10:00:00Z", runGh });
   assert.equal(snap.comments.length, 1);
   assert.equal(snap.comments[0].id, 88);
+});
+
+test("latestCheckCompletedAt returns max valid positive completedAt timestamp", () => {
+  assert.equal(latestCheckCompletedAt([]), null);
+  assert.equal(
+    latestCheckCompletedAt([
+      { name: "pending", completedAt: "0001-01-01T00:00:00Z" },
+      { name: "missing", completedAt: "" },
+    ]),
+    null,
+  );
+  assert.equal(
+    latestCheckCompletedAt([
+      { name: "lint", completedAt: "2026-12-03T11:00:34Z" },
+      { name: "review", completedAt: "2026-12-03T11:01:26Z" },
+      { name: "test", completedAt: "2026-12-03T11:00:23Z" },
+    ]),
+    Date.parse("2026-12-03T11:01:26Z"),
+  );
+});
+
+test("watchPr anchors quiet window to latest check completedAt instead of poll start time", async () => {
+  // CI finished at 11:01:26Z; watch starts 90s later at 11:02:56Z with a 2m quiet window.
+  let clock = Date.parse("2026-12-03T11:02:56Z");
+  const slept = [];
+  const res = await watchPr({
+    since: "2026-12-03T11:01:26Z",
+    quietMinutes: 2,
+    intervalSeconds: 30,
+    runGh: makeMockGh({
+      checks: [
+        { name: "lint", state: "COMPLETED", bucket: "pass", link: "", completedAt: "2026-12-03T11:00:34Z" },
+        { name: "code-review", state: "COMPLETED", bucket: "pass", link: "", completedAt: "2026-12-03T11:01:26Z" },
+      ],
+    }),
+    now: () => clock,
+    sleep: async (ms) => {
+      slept.push(ms);
+      clock += ms;
+    },
+  });
+  assert.equal(res.status, "clean");
+  assert.deepEqual(slept, [30_000]);
+  assert.equal(res.elapsedSeconds, 30);
+  assert.equal(res.polls, 2);
+});
+
+test("watchPr resets ciSettledAt when a new check becomes pending", async () => {
+  let clock = Date.parse("2026-12-03T11:01:00Z");
+  let poll = 0;
+  const slept = [];
+  const res = await watchPr({
+    since: "2026-12-03T11:00:00Z",
+    quietMinutes: 1,
+    intervalSeconds: 30,
+    runGh: (args) => {
+      if (args[0] === "pr" && args[1] === "view") poll += 1;
+      const checks =
+        poll === 1
+          ? [{ name: "lint", state: "COMPLETED", bucket: "pass", link: "", completedAt: "2026-12-03T11:00:50Z" }]
+          : poll === 2
+            ? [
+                { name: "lint", state: "COMPLETED", bucket: "pass", link: "", completedAt: "2026-12-03T11:00:50Z" },
+                { name: "late-check", state: "IN_PROGRESS", bucket: "pending", link: "", completedAt: "0001-01-01T00:00:00Z" },
+              ]
+            : [
+                { name: "lint", state: "COMPLETED", bucket: "pass", link: "", completedAt: "2026-12-03T11:00:50Z" },
+                { name: "late-check", state: "COMPLETED", bucket: "pass", link: "", completedAt: "2026-12-03T11:01:55Z" },
+              ];
+      return makeMockGh({ checks })(args);
+    },
+    now: () => clock,
+    sleep: async (ms) => {
+      slept.push(ms);
+      clock += ms;
+    },
+  });
+  assert.equal(res.status, "clean");
+  // Poll 1 (11:01:00): settled at 11:00:50 -> sleep 30s -> 11:01:30
+  // Poll 2 (11:01:30): pending -> reset ciSettledAt -> sleep 30s -> 11:02:00
+  // Poll 3 (11:02:00): settled at 11:01:55 -> remaining 55s -> sleep 30s -> 11:02:30
+  // Poll 4 (11:02:30): remaining 25s -> sleep 25s -> 11:02:55
+  // Poll 5 (11:02:55): remaining 0 -> clean
+  assert.deepEqual(slept, [30_000, 30_000, 30_000, 25_000]);
+  assert.equal(res.polls, 5);
 });
