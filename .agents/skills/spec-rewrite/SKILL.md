@@ -8,7 +8,7 @@ description: >-
   scenarios.
 argument-hint: "[--source=<path|#number|url>] [--scenario=<name>] [--audit-only] [steering]"
 metadata:
-  model-tier: moderate
+  model-tier: complex
 ---
 
 Improve background context, plain-English clarity, and concision in Gherkin
