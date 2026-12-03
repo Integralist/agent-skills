@@ -154,9 +154,9 @@ tools-install: ## Install pinned golangci-lint, baseline config, and GO_TOOLS
 	curl -sSfL "https://raw.githubusercontent.com/golangci/golangci-lint/$(strip $(GOLANGCI_LINT_VERSION))/install.sh" | sh -s -- -b "$(strip $(GOLANGCI_LINT_BIN_DIR))" "$(strip $(GOLANGCI_LINT_VERSION))"
 	@$(MAKE) tools-config
 ifneq ($(strip $(GO_TOOL_PREFIX)),)
-	@$(foreach tool,$(GO_TOOLS),go get -tool "$(tool)";)
+	@set -e; $(foreach tool,$(GO_TOOLS),go get -tool "$(tool)";)
 else
-	@$(foreach tool,$(GO_TOOLS),go install "$(tool)";)
+	@set -e; $(foreach tool,$(GO_TOOLS),go install "$(tool)";)
 endif
 
 .PHONY: tools-verify
