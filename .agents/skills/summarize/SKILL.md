@@ -68,9 +68,9 @@ session; flag partial coverage.>
 ````
 
 Add a brief **Optional detail** section after **Next action** only when helpful
-context does not fit above. Include one small fenced `text` Mermaid diagram
-(at most six nodes) inside **Key points** only when a multi-actor handoff is
-clearer visually than in bullets.
+context does not fit above. When a flow, structure, or change is clearer
+visually than in bullets, include one small inline visual inside **Key points**
+(see **Visual explanation** in **Conditional references**).
 
 ## Conditional references
 
@@ -80,3 +80,10 @@ clearer visually than in bullets.
   saving to `$TMPDIR`.
 - **Share-out (`--shape=pr|slack|email` or non-engineer update):** Read
   [OUTPUT-TEMPLATES.md](references/OUTPUT-TEMPLATES.md) before writing.
+- **Visual explanation (chat only, not share-outs):** When a multi-actor flow,
+  structure, diff, or dense comparison is clearer visually—or the user asks to
+  see it—read and follow [show-me](../show-me/SKILL.md) to pick the smallest
+  view. Keep Mermaid diagrams inside a fenced `text` block (at most six nodes)
+  by default. Respect the no-files guardrail: only generate and open a
+  `show-me` HTML file when the user explicitly asks for one (or offer it as a
+  follow-up when the topic is too dense for a small inline view).
