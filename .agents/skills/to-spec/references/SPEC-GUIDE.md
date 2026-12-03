@@ -23,7 +23,8 @@ Before handoff, verify:
    separate from Open Questions.
 3. IDs, timing, and failure codes are exact, each `Rule` matches its child
    scenarios, setup stays in `Given`, and the Acceptance Criteria Gherkin
-   passes [SPEC-FORMAT.md#newcomer-check](../../shared/SPEC-FORMAT.md#newcomer-check).
+   passes [SPEC-FORMAT.md#newcomer-check](../../shared/SPEC-FORMAT.md#newcomer-check)
+   and [the correctness check](../../shared/SPEC-FORMAT.md#correctness-check).
 4. Check request coverage using
    [PROJECT-INTENT.md](../../shared/PROJECT-INTENT.md)'s handoff check.
 

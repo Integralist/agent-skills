@@ -16,8 +16,10 @@ and steps in [voice-product](../voice-product/SKILL.md) following
 - **Declarative, not imperative.** Say what behaviour holds, not the clicks or
   calls that reach it.
 - **One behaviour per scenario.** If it needs "and then also", split it.
-- **Concrete and observable.** Name values and outcomes, never "works
-  correctly".
+- **Concrete, observable, and falsifiable.** Name exact values, state changes,
+  or refusals—never vague phrases like "works correctly"—so a broken
+  implementation cannot still satisfy the `Then` steps (see
+  [Correctness check](#correctness-check)).
 - **Plain English and glossary discipline.** Use descriptive titles; add
   scenario IDs only when an external reference requires them. Name the actor,
   action, and observable result; describe components by the role they play.
@@ -146,6 +148,34 @@ only root `GLOSSARY.md` (or `CONTEXT.md`) alongside it:
 
 If a newcomer would need to read code or ask what a term means to understand
 the contract, rewrite and recheck.
+
+## Correctness check
+
+Before accepting or rewriting scenarios, check with full context (code, ADRs,
+sibling living specs, and source intent) whether each scenario specifies the
+right behaviour—not merely well-written behaviour. Name which check failed for
+every finding:
+
+1. **Domain and user truth:** Does the scenario express what the product should
+   actually guarantee, rather than encoding a bug, stale assumption, or
+   blindly mirroring current code?
+2. **Contract strength (falsifiability):** Could a broken implementation still
+   satisfy the `Then` steps (for example, asserting status `200` without
+   checking the promised side effect or refusal)?
+3. **Consistency:** Does the scenario contradict another `Rule`, scenario,
+   ADR, or living spec?
+4. **Reality alignment (living specs):** Has the `.feature` file drifted from
+   real system behaviour or external contracts?
+
+Prove checks 2–4 from repo or spec evidence. Raise check 1 as targeted
+challenge questions for the author when a scenario clashes with the stated
+`Feature:`/`Rule:` goal or looks like accidental implementation behaviour;
+never silently change required behaviour.
+
+**Signal-to-noise bar:** Flag a scenario only when you can name a concrete
+broken implementation that would still pass it, a cited contradiction or drift,
+or a specific clash with the stated `Feature:`/`Rule:` goal. Do not
+re-litigate settled ADRs or invent unasked-for requirements.
 
 ## One executable source
 

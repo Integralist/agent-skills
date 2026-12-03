@@ -33,6 +33,9 @@ read-only subagents per
    spec against `intent.md` (or preserved source), `docs/adr/`, touched code,
    owning `docs/specs/*.feature` files, and
    [SPEC-FORMAT.md](../../shared/SPEC-FORMAT.md):
+   - **Correctness:** Audit scenarios against
+     [the correctness check](../../shared/SPEC-FORMAT.md#correctness-check)
+     (domain/user truth, falsifiability, consistency, and reality alignment).
    - **Invariants:** Per `Rule`, check happy path, auth/refusal precedence,
      empty/boundary inputs, duplicate/expired actions (idempotency/timing),
      and partial failure, concurrency, or rollback.

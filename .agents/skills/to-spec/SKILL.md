@@ -43,9 +43,10 @@ gaps with guesses.
    `Created` from `date +%F`, primary `Language`), following
    [Markdown conventions](../conventions-markdown/SKILL.md) (short unique SHAs
    in baseline metadata, full SHAs in pinned source links). Run the guide's
-   whole-draft clarity check before handoff, and run the repo's spec check
-   (e.g. `make check-specs` or acceptance dry-run) when available. For a
-   non-trivial new spec or behaviour change (when no parent workflow runs its
+   whole-draft clarity and correctness checks before handoff, and run the
+   repo's spec check (e.g. `make check-specs` or acceptance dry-run) when
+   available. For a non-trivial new spec or behaviour change (when no parent
+   workflow runs its
    own critique), have a separate read-only reviewer read and follow
    [critique](../critique/SKILL.md) on `spec.md`. For a scoped revision,
    review changed sections and related terms/references without expanding the
@@ -57,6 +58,6 @@ gaps with guesses.
    - **GitHub:** Follow [GITHUB-ISSUES.md](../shared/GITHUB-ISSUES.md)
      to publish `spec.md` as a Root Issue Artifact and update its index.
 
-**Done when** the spec is written, clarity and contract checks are complete,
-and the user has its path plus any open questions or verification gaps
-(document checks do not prove passing acceptance tests).
+**Done when** the spec is written, clarity, correctness, and contract checks
+are complete, and the user has its path plus any open questions or verification
+gaps (document checks do not prove passing acceptance tests).

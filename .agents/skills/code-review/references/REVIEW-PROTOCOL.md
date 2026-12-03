@@ -179,6 +179,9 @@ assigned lenses. A defect belongs to the profile whose question it answers.
    - Every Behavioural Delta scenario appears in its named living spec, and
      every behavioural edit to `docs/specs/` appears in a delta, as
      [SPEC-FORMAT.md](../../shared/SPEC-FORMAT.md) describes.
+   - Added or modified scenarios pass
+     [the correctness check](../../shared/SPEC-FORMAT.md#correctness-check)
+     (domain/user truth, falsifiability, consistency, and reality alignment).
 
 If `--plan` was passed but no intent document was found, skip the separate
 adherence review and say so once.

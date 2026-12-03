@@ -33,8 +33,8 @@ PR when given `#<number>`): for a GitHub issue, read and follow
 `gh` and edit files locally only when the current checkout matches the PR
 branch, otherwise propose rewrites without touching an unrelated checkout. Pass
 `--scenario=<name>` to restrict edits to one `Scenario`, `Scenario Outline`, or
-`Rule`. Pass `--audit-only` to run the newcomer audit and report findings
-without proposing a rewrite.
+`Rule`. Pass `--audit-only` to run the newcomer and correctness audits and
+report findings without proposing a rewrite.
 
 ## Workflow
 
@@ -45,7 +45,7 @@ without proposing a rewrite.
    [CONCISE-PROSE.md](../shared/CONCISE-PROSE.md). For living `.feature` files,
    locate any bound step definitions (such as Godog initializers and step
    patterns) so you know which bindings will break if step text changes.
-2. **Run a blank-slate newcomer audit.** Following
+2. **Run newcomer and correctness audits.** Following
    [SUBAGENT-STEERABILITY.md](../shared/SUBAGENT-STEERABILITY.md), spawn a
    fresh read-only subagent with **only** the source Gherkin text, root
    `GLOSSARY.md` or `CONTEXT.md` (if present), and the absolute path to
@@ -54,8 +54,15 @@ without proposing a rewrite.
    reads without repo memory. Ask it to return `COMPLETE`/`INCOMPLETE` plus
    concrete findings: missing `Feature:`/`Rule:` background, unexplained jargon
    or acronyms, implementation leaks, verbose steps, or unclear actors and
-   outcomes. If `--audit-only` was passed or no real issues exist, report the
-   result and stop.
+   outcomes. Also run
+   [the correctness check](../shared/SPEC-FORMAT.md#correctness-check)
+   yourself with full context (code, ADRs, sibling living specs, and step
+   definitions), keeping correctness findings and intent challenges in a
+   separate section from editorial clarity findings. If `--audit-only` was
+   passed or no real issues exist, report both sections and stop. If a
+   scenario has a correctness finding in rewrite mode, pause and ask the user
+   whether to polish its wording as-is or stop and read and follow
+   [spec-delta](../spec-delta/SKILL.md) to fix the behaviour first.
 3. **Rewrite while preserving the contract.** Using your full context, revise
    only what fixes verified findings: orient newcomers in `Feature:` and
    `Rule:` descriptions, replace unexplained jargon with plain English or
