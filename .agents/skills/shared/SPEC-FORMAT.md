@@ -221,6 +221,12 @@ migration. Include any `Rule` or `Background` context needed to interpret a
 scenario snapshot. A new capability says the baseline is absent and uses
 ADDED.
 
+Start each fenced Gherkin snapshot with the living spec's `Feature:` title.
+Append a label such as `(baseline)`, `(updated)`, or
+`(added: name-only staff entries)` so readers can tell which snapshot they're
+looking at and no two titles in the project spec are identical. Leave the
+living `.feature` title unchanged.
+
 ````markdown
 ## Behavioural Delta
 
@@ -231,19 +237,23 @@ ADDED.
 **Baseline:**
 
 ```gherkin
-Scenario: {existing behaviour}
-  Given {starting state}
-  When {action}
-  Then {observable outcome}
+Feature: {capability} (baseline)
+
+  Scenario: {existing behaviour}
+    Given {starting state}
+    When {action}
+    Then {observable outcome}
 ```
 
 **Updated:**
 
 ```gherkin
-Scenario: {updated behaviour}
-  Given {starting state}
-  When {action}
-  Then {observable outcome}
+Feature: {capability} (updated)
+
+  Scenario: {updated behaviour}
+    Given {starting state}
+    When {action}
+    Then {observable outcome}
 ```
 ````
 
