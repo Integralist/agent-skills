@@ -247,7 +247,7 @@ def normalize(payload: object, *, benchmark: str = "intelligence") -> list[Model
                 )
                 if measured is not None:
                     task_cost["intelligence"] = measured
-        performance = _mapping(row.get("performance") or {}, "performance")
+        performance = _mapping(row.get("performance_v3") or {}, "performance_v3")
         series = _text(
             row.get("series"), "series", default=name.partition("(")[0].strip()
         )
@@ -280,7 +280,9 @@ def normalize(payload: object, *, benchmark: str = "intelligence") -> list[Model
                 ),
                 "pricing": pricing,
                 "output_speed": _number(
-                    performance.get(
+                    performance.get("mean_output_tokens_per_second")
+                    if "performance_v3" in row
+                    else _mapping(row.get("performance") or {}, "performance").get(
                         "median_output_tokens_per_second",
                         row.get(
                             "median_output_tokens_per_second", row.get("output_speed")

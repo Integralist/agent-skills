@@ -96,7 +96,8 @@ def free_record():
             "price_1m_cache_hit_tokens": 0.2,
             "price_1m_cache_write_tokens": None,
         },
-        "performance": {"median_output_tokens_per_second": 105.4},
+        "performance": None,
+        "performance_v3": {"mean_output_tokens_per_second": 105.4},
     }
 
 
@@ -417,6 +418,13 @@ def test_free_shape_maps_measured_cost_and_nested_performance(free_record):
     assert model["release_date"] == "2026-09-20"
     assert model["output_speed"] == 105.4
     assert "blended" not in model["pricing"]
+
+
+def test_null_v3_speed_does_not_use_legacy_speed(free_record) -> None:
+    """Keep speed missing when v3 has no measurement."""
+    free_record["performance_v3"] = None
+    free_record["performance"] = {"median_output_tokens_per_second": 100}
+    assert normalize([free_record])[0]["output_speed"] is None
 
 
 @pytest.mark.parametrize("cost", [None, {"total_cost": 100, "cost_per_task": None}])

@@ -19,7 +19,7 @@ The [current API docs](https://artificialanalysis.ai/data-api/docs) and
 
 The Free endpoint supplies Intelligence, Coding, and Agentic indices;
 Intelligence Index total benchmark cost and weighted cost per task;
-input/output token prices; and nested median performance measurements. Missing
+input/output token prices; and headline performance means. Missing
 scores and costs remain absent rather than being treated as zero.
 
 Map `artificial_analysis_intelligence_index_cost.cost_per_task.total_cost` to
@@ -171,8 +171,9 @@ visual guides, not interpolated measurements.
 - `pricing`: USD per million tokens, not benchmark task cost. `blended` is
   retained when supplied by a legacy/custom export; the current Free endpoint
   does not supply it. Its missing values remain absent.
-- `output_speed`: median output tokens per second, read from the Free API's
-  nested `performance.median_output_tokens_per_second` field.
+- `output_speed`: headline output speed in tokens per second, read from the
+  Free API's `performance_v3.mean_output_tokens_per_second`. Legacy imports
+  without `performance_v3` can still supply the old median or an exported speed.
 
 The Free API does not expose benchmark token counts or per-task generation
 time. Those selectors require a suitable imported export. It returns the
