@@ -29,7 +29,7 @@ creating or overhauling its `Makefile`:
    `gohawk`, `govulncheck`)—for example via `gh release view` or
    `go list -m -versions`—and update the template's `*_VERSION` variables
    before writing the `Makefile` (unless matching versions already pinned by
-   the repo, such as in `bin/lint-tools.sh`).
+   the repo, such as in `.mise.toml` or `bin/lint-tools.sh`).
 3. Ensure a repo-local `.golangci.yml` exists in the project root. If none is
    present, fetch the baseline from
    `https://raw.githubusercontent.com/Integralist/dotfiles/main/.golangci.yml`
@@ -94,12 +94,17 @@ creating or overhauling its `Makefile`:
   - When `GO_TOOL_PREFIX` is cleared (`GO_TOOL_PREFIX=`), `tools-install` falls
     back to `go install <pkg>@<version>` so zero-dependency modules can keep
     `go.mod` clean and invoke binaries from `PATH`.
-- Install binary-distributed tools like `golangci-lint` at a pinned version in
-  `tools-install`—delegate to a repo's sha256-verified installer script (such
-  as `bin/lint-tools.sh`) when one exists, or pin both the official release
-  installer URL and version argument—never via `go get -tool`, `go install`,
-  or an unpinned `HEAD` script. Omit `tools-update`; bump versions explicitly
-  by updating the pinned variables in a PR and re-running `make tools-install`.
+- When a repo pins tools with `mise` (`.mise.toml` / `mise.lock`), run
+  `mise install` in `tools-install` and wrap tool invocations in `mise exec --`
+  so targets work in non-activated shells. In multi-module repos, pass `-c`
+  with the root `.golangci.yml` path so nested modules share one config.
+- Otherwise, install binary-distributed tools like `golangci-lint` at a pinned
+  version in `tools-install`—delegate to a repo's sha256-verified installer
+  script (such as `bin/lint-tools.sh`) when one exists, or pin both the
+  official release installer URL and version argument—never via `go get -tool`,
+  `go install`, or an unpinned `HEAD` script. Omit `tools-update`; bump
+  versions explicitly by updating the pinned variables in a PR and re-running
+  `make tools-install`.
 - Gate lint/format targets on a `tools-config` prerequisite that checks
   `golangci-lint config path` and fetches the baseline `.golangci.yml` to
   `GOLANGCI_LINT_CONFIG_DEST` (`.golangci.yml` by default) only when no config
