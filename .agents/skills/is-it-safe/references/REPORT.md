@@ -10,9 +10,9 @@ beside each verdict:
   gates pass; not a guarantee of no risk.
 - 🟡 **HOLD:** committing or merging activates a practical, material risk that
   needs mitigation or an explicit decision, fails a required spec or
-  acceptance-test gate (missing required spec, or updated spec with no
-  validating acceptance tests), or has failing/blocked CI, and holding prevents
-  or defers the harm.
+  acceptance-test gate (missing required spec, updated spec with no validating
+  acceptance tests, or a spec-audit correctness/readability defect), or has
+  failing/blocked CI, and holding prevents or defers the harm.
 - 🔴 **STOP:** evidence establishes a severe, practical, release-blocking
   runtime, data, security, or deploy consequence activated by this change with
   no effective safeguard; recommend against commit/merge until fixed. Never
@@ -127,8 +127,9 @@ can still warrant `STOP` if the impact before rollback is unacceptable.
 - **Acceptance tests:** <Acceptance-test status>
 
 🔵 **NOTE:** <Optional—include only for an evidenced non-activating risk
-(such as an off-by-default setting or already-deployed bug) or a missing spec
-on a behavioural change in a repo without `docs/specs/`. Omit otherwise.>
+(such as an off-by-default setting or already-deployed bug), a missing spec on
+a behavioural change in a repo without `docs/specs/`, or editorial clarity
+findings from `spec-rewrite --audit-only`. Omit otherwise.>
 
 ### Not checked
 

@@ -56,6 +56,15 @@ lens 3's spec/acceptance-test and PR CI checks when the caller owns them.
      pending). If none validate it, return **`HOLD`**—never `STOP`, since
      repos may be in flux—warning that acceptance criteria exist without
      validation.
+   - **Spec quality audit (changed Gherkin only):** Whenever the diff adds or
+     modifies `.feature` files or `## Acceptance Criteria` Gherkin blocks (and
+     not in subagent mode), read and follow
+     [spec-rewrite](../../spec-rewrite/SKILL.md) with `--audit-only` on the
+     changed Gherkin only. Correctness defects (contradictory, impossible, or
+     unfalsifiable scenarios) or ambiguity that makes the contract unreadable
+     return **`HOLD`**; editorial clarity findings (unexplained jargon,
+     missing `Feature:`/`Rule:` background, or verbose steps) become a
+     **`🔵 NOTE`** suggesting `spec-rewrite` rather than blocking.
    - **CI and test honesty:** For PRs, check `gh pr checks` for failing,
      pending, or newly skipped checks. Flag deleted or disabled tests,
      weakened assertions, or tests that mock out the changed behaviour.

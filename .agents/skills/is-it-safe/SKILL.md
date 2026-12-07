@@ -22,8 +22,8 @@ passing CI isn't proof of safety. State your evidence.
 
 **Subagent mode.** When invoked inside a subagent (such as from
 [code-review](../code-review/SKILL.md)), keep disproof inline with no nested
-subagents, skip step 6, and skip checks the caller already owns (spec and
-acceptance-test gates and PR CI status).
+subagents, skip step 6, and skip checks the caller already owns (spec,
+spec-audit, and acceptance-test gates and PR CI status).
 
 Read [INVESTIGATION.md](references/INVESTIGATION.md) for target resolution, the
 four lenses, multi-risk tracing, and disproof. Read
