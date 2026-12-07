@@ -18,7 +18,8 @@ before and why it changed.
 
 1. **Classify the edit.** A typo, wording, formatting, or link fix that leaves
    every scenario's meaning intact is editorial: make the edit and stop.
-   Anything that adds, changes, removes, or renames behaviour is a delta.
+   Anything that adds, changes, removes, or renames behaviour—including
+   tightening a vague assertion—is a delta.
 2. **Find the project spec.** Search active `projects/*/spec.md` files, not
    `projects/completed/`, for one whose Living Specifications section names
    this living spec. Include project specs written earlier in this session.
@@ -43,6 +44,10 @@ before and why it changed.
 5. **Edit the living spec** so it matches the delta's updated scenarios.
    The project needs no plan or task list because the change itself is the
    implementation.
+6. **Validate before committing.** Run the owning project's spec validator or
+   linter (and bound acceptance tests, if scenarios drive a runner) so missing
+   `Feature:` headers, syntax errors, or broken bindings fail before commit.
+   Record any check that cannot run as a verification gap.
 
 Use [PROJECTS-README.md](../shared/PROJECTS-README.md#status) to mark the
 project Complete and move it to `projects/completed/`.
