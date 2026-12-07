@@ -11,8 +11,9 @@ remain open. Later-stage checks stay with their owning milestones.
 **Build it test-first.** Write a failing test and run it. It must fail on its
 assertion; a compile error does not count. Then make the test pass and tidy
 up. If a task gives you a test or code, follow it as written. Never weaken a
-test to make it pass. Run applicable checks, and update docs when behaviour or
-usage changes.
+test to make it pass. Run the repo's applicable test, format, and lint targets
+(checking its `Makefile` or task runner rather than assuming one default
+target runs everything), and update docs when behaviour or usage changes.
 
 **Run checks efficiently.** Keep short checks inline. For lengthy or noisy
 non-unit checks, prefer a test-only subagent when supported, or use a
