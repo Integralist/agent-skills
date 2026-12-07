@@ -26,18 +26,26 @@ Prefer `gopls` over text search/`sed` when available (`go_rename_symbol` plus
 `rg` for comments/docs/strings, `go_symbol_references` before breaking
 signatures, `go_diagnostics` for type errors).
 
-Before finishing Go changes, run the repo's Make targets (`make go-fmt`,
-`make ci-lint`, `make test`) or the equivalent commands on changed packages:
+Before finishing Go changes, run whatever format, lint, and test targets the
+repo defines (inspect its `Makefile` or task runner, as target names vary and
+a repo's default check target may omit Go linting). When the repo pins tools
+with a version manager such as `mise`, invoke targets or tools through it
+(for example `mise exec --`) if the shell is not activated. If the repo has
+no lint targets, run the equivalent commands on changed packages—using the
+repo's `.golangci.yml` or a global `~/.golangci.yml` (via `golangci-lint` or
+a global wrapper on `PATH`) to catch obvious issues:
 
 1. `golangci-lint fmt ./...` (runs `gci`, `goimports`, and `gofumpt` per
    `.golangci.yml`)
 2. `golangci-lint run ./...` (runs `govet`, `errcheck`, `staticcheck`,
-   `revive`, `gocritic`, `gosec`, `sloglint`, `modernize`, etc.)
+   `revive`, `gocritic`, `gosec`, `sloglint`, `modernize`, etc.; scope to
+   changed lines with `--new-from-rev=<base>` on repos with pre-existing
+   findings)
 3. `go tool gohawk ./path/to/pkg/...` and `go tool govulncheck ./...` (drop
-   `go tool` when installed on `PATH`)
+   `go tool` when installed on `PATH` or via `mise`)
 
-Every repo containing Go code should have a repo-local `.golangci.yml`. If
-missing, fetch the baseline from
+Every repo containing Go code should have a repo-local `.golangci.yml`. When
+adding linting to a repo that lacks one, fetch the baseline from
 `https://raw.githubusercontent.com/Integralist/dotfiles/main/.golangci.yml`,
 verify it with `golangci-lint config verify`, and read
 [conventions-make](../conventions-make/SKILL.md) when adding the matching
