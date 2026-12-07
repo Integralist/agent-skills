@@ -32,13 +32,16 @@ for newcomer context (skip its `Problem`/`Solution` headings and diagram).
 - **Open with newcomer context:** Right under the verdict, state the scope and
   explain what the change does in one or two plain sentences so a reader who
   hasn't opened the PR understands the system and behaviour involved.
-- **No walls of text:** Use the `###` headings and labelled bullets below.
-  Keep each bullet to one or two short sentences. Never pack multiple findings,
-  semicolon-chained clauses, or long lists of inline file paths into one dense
-  paragraph.
-- **Separate prose from citations:** Explain the trigger, behaviour, and
-  consequence in plain English, then put exact `path:line` citations (and the
-  source of any quoted numbers) in each finding's `**Evidence:**` bullet.
+- **Short sentences, one idea each:** Use the `###` headings and labelled
+  bullets below. Keep sentences under ~20 words. Split multi-part problems into
+  2–3 short sub-bullets instead of chaining clauses with `however`, semicolons,
+  or nested parentheticals.
+- **Everyday verbs, citations separate:** Name who does what in plain words
+  ("wrongly blocked the call," not "policy denial"; "broken tool or model," not
+  "upstream failure"). Keep file paths, commit SHAs, and internal error codes
+  in `**Scope:**` and `**Evidence:**` unless a code is the user-visible symptom
+  (such as `HTTP 502`). Cite exact `path:line` and the source of any quoted
+  numbers in `**Evidence:**`.
 - **Link or gloss unfamiliar terms once:** Check `GLOSSARY.md` (or
   `CONTEXT.md`) and follow
   [NEWCOMER-NARRATIVE.md](../../shared/NEWCOMER-NARRATIVE.md#narrative-craft)'s
@@ -48,16 +51,32 @@ for newcomer context (skip its `Problem`/`Solution` headings and diagram).
   reversibility in plain words—`Reversible (two-way door)`, `Hard to undo
   (one-way door)`, or `Reversibility unknown`—then say who or what is affected
   and what rollback restores or cannot undo.
-- **Run the newcomer check before replying:** Verify a reader without repo
-  memory can tell what the PR changes, what could go wrong, how hard it is to
-  undo, and what to do next.
+- **Blank-slate clarity pass before replying:** For `HOLD`, `STOP`, or
+  `PROCEED` with a `🔵 NOTE` (outside subagent mode), spawn one fresh
+  read-only subagent following
+  [SUBAGENT-STEERABILITY.md](../../shared/SUBAGENT-STEERABILITY.md) with
+  **only** the draft report (withholding code, diffs, and chat history) and a
+  short turn budget. Ask it to return `CLEAR` or list any dense sentences
+  (>~20 words or stacked clauses), unexplained jargon, or unclear stakes. If
+  it flags anything, rewrite only the flagged prose in the main thread—keeping
+  every verdict, fact, literal, and `**Evidence:**` citation intact—then show
+  the report (one pass max). Skip on plain `PROCEED`, `UNKNOWN`, or in
+  subagent mode; if delegation is unavailable, run the same check inline
+  before replying.
 
 ```txt
+BAD:  The PR updated the Go E2E tests to require allowed gateway decisions so
+      a policy denial cannot pass as an upstream failure, however the three
+      failure scenarios still omit "allowed" (so a broken policy still passes).
+GOOD: - The tests check that Trellis allowed each call before the tool or model
+        broke. The spec only checks that a call was logged—so if Trellis
+        wrongly blocked the call instead, the spec would still pass.
+      - The tool-failure scenario blames the gateway, when the gateway actually
+        allowed the call and Grafana returned the error.
+
 BAD:  Contributor-controlled test code could expose credentials.
-GOOD: If we run the PR's test without isolation, its code runs on the test
-      machine. It could read credentials there or change files that account
-      can reach. Run only in an isolated environment without credentials;
-      otherwise, skip it.
+GOOD: Running the PR's test on the host lets its code read credentials or
+      change files that account can reach. Run only in an isolated sandbox.
 ```
 
 List every confirmed material finding worst-first (up to five). Don't pad
@@ -81,8 +100,9 @@ comments.
 
 ### 1. <Short risk title>
 
-- **What happens:** <1–2 plain sentences: what triggers the failure, why it is
-  practical in the real environment, and what goes wrong.>
+- **What happens:** <1–2 short sentences (or 2–3 short sub-bullets if
+  multi-part): what triggers the failure, why it can really happen, and what
+  goes wrong.>
 - **Impact & rollback:** <Reversible (two-way door) | Hard to undo (one-way
   door) | Reversibility unknown> — <who or what is affected, and what rollback
   restores or cannot undo.>
