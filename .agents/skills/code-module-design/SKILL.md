@@ -1,11 +1,11 @@
 ---
 name: code-module-design
 description: >-
-  Design deep modules and review existing module boundaries. Use when designing
-  or improving a module's interface, looking for deepening opportunities,
-  deciding where a seam goes, making code more testable or easier for agents to
-  navigate, or when asked how a feature or package is structured, where logic
-  should live, or whether boundaries are clean.
+  Design deep modules and run scoped module-boundary reviews. Use when
+  shaping a module's interface or seam, making a module more testable, or
+  reviewing a specific feature, package, or diff to see how it is
+  structured, where logic should live, or whether boundaries and
+  pass-through wrappers earn their keep. Not for whole-repo scans.
 argument-hint: "[--review] [--target=<path|symbol>] [steering]"
 metadata:
   model-tier: complex

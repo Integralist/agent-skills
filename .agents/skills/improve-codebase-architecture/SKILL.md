@@ -1,10 +1,9 @@
 ---
 name: improve-codebase-architecture
 description: >-
-  Scan a codebase for deepening opportunities, present them as a visual HTML
-  report, then grill through the one the user picks. Use when asked to improve
-  a codebase's architecture, find shallow modules, or make code more testable
-  and easier for agents to navigate.
+  Audit high-churn areas across a whole codebase for shallow modules to
+  deepen, open a visual HTML report of candidates, and grill through the
+  one you pick.
 disable-model-invocation: true
 argument-hint: "[steering]"
 metadata:
