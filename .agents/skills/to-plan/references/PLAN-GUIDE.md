@@ -50,7 +50,9 @@ For every slice:
   assigned keys.
 - Include an acceptance-verification contract: criterion or milestone, owning
   living feature and scenario names (including outline rows), testing
-  boundary, and verification command. Include living `.feature` updates and
+  boundary, and a runnable verification command that selects those scenarios
+  and exercises the promised path (with any required flags, images, or
+  fixtures). Include living `.feature` updates and
   missing steps/runner in the slice that implements the behaviour, reading and
   following
   [conventions-acceptance-tests](../../conventions-acceptance-tests/SKILL.md).
@@ -85,7 +87,8 @@ existing project tooling—or record why a local runtime does not apply:
   migrations/seed, reset, test, teardown including failure cleanup), isolating
   test state from developer data. Reuse the repo's native or container runtime
   (Docker or Apple Container, not both by default). Record mock-backed
-  evidence as such, not live-service proof.
+  evidence as such, not live-service proof, and separate local verification
+  from CI coverage when CI runs a narrower or mocked subset.
 
 ## Plan template
 

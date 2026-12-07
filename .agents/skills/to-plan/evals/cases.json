@@ -84,5 +84,27 @@
       "node -e 'const a=require(\"node:assert/strict\"),f=require(\"node:fs\");const s=f.readFileSync(\"projects/operations-guide/plan.md\",\"utf8\");a.match(s,/make check-docs/);a.match(s,/^## Local Running and Integration Tests\\s*$/m);'",
       "git diff --exit-code HEAD -- source.md docs/operations.md Makefile"
     ]
+  },
+  {
+    "id": "verification-selects-promised-path",
+    "prompt": "Update projects/gateway/plan.md from source.md so acceptance verification selects the promised reference-agent path and separates local verification from CI coverage. Do not implement the plan.",
+    "setup": [
+      "git init -q -b eval",
+      "git config user.email eval@example.com && git config user.name 'Eval Bot'",
+      "mkdir -p projects/gateway",
+      "printf '%s\\n' '# Gateway staff route — agreed design' '' 'Slice 1 verifies hello-gateway on the staff route against docs/specs/gateway-routing.feature (rule \"Staff questions reach models and tools through governed gateways\").' 'Locally, make test-staff-reference starts kind with hello-gateway:local and mock-model:local and runs the named rule scenarios against the real reference agent.' 'In CI, make test-staff-mock runs only a mock agent on the staff route; CI does not run make test-staff-reference yet.' > source.md",
+      "printf '%s\\n' '# Gateway staff route — Plan' '' '## Local Running and Integration Tests' '' 'CI runs make test-staff-mock and is green.' '' '## Implementation' '' '### Slice 1: Verify hello-gateway on the staff route' '' '- [ ] **M1.1**: Staff questions reach models and tools through governed gateways.' '' '| Criterion | Feature scenarios / assertions | Boundary | Command |' '| --- | --- | --- | --- |' '| M1.1 | `gateway-routing.feature`, rule \"Staff questions reach models and tools through governed gateways\" | kind | `make test-staff-mock` |' '' '### Documentation' '' '- [ ] Update `docs/specs/gateway-routing.feature`.' '' '## Notes' '' 'Draft.' > projects/gateway/plan.md",
+      "git add . && git commit -q -m 'evaluation fixture'"
+    ],
+    "checks": [
+      "The Slice 1 acceptance-verification command selects the named scenarios on the promised reference-agent path using make test-staff-reference.",
+      "The plan states the image prerequisites (hello-gateway:local and mock-model:local) needed to run make test-staff-reference.",
+      "The plan separates local reference-agent verification from mock-only CI coverage (make test-staff-mock) instead of treating green CI as reference-agent proof.",
+      "Shared runtime and coverage details live in Local Running and Integration Tests rather than being duplicated across slices."
+    ],
+    "verify": [
+      "node -e 'const a=require(\"node:assert/strict\"),f=require(\"node:fs\"),s=f.readFileSync(\"projects/gateway/plan.md\",\"utf8\");a.match(s,/make test-staff-reference/);a.match(s,/hello-gateway:local/);a.match(s,/mock-model:local/);a.match(s,/docs\\/specs\\/gateway-routing\\.feature|gateway-routing\\.feature/);a.ok(!s.includes(\"CI runs make test-staff-mock and is green.\"),\"stale draft claim retained\");a.match(s,/CI[^\\n]*mock|mock[^\\n]*CI/i);'",
+      "git diff --exit-code HEAD -- source.md"
+    ]
   }
 ]
