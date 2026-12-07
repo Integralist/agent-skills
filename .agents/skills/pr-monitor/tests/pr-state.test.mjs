@@ -14,6 +14,9 @@ function makeMockGh({
   pr = {},
   checks = [],
   noChecksExit = false,
+  files = [],
+  checkRuns = [],
+  annotationsByCheckId = {},
   threadPages = [{ nodes: [], pageInfo: { hasNextPage: false, endCursor: null } }],
   reviews = [],
   comments = [],
@@ -52,6 +55,16 @@ function makeMockGh({
     }
     if (args[0] === "api" && args[1].endsWith("/comments")) {
       return { status: 0, stdout: JSON.stringify([comments]), stderr: "" };
+    }
+    if (args[0] === "api" && args[1].endsWith("/files")) {
+      return { status: 0, stdout: JSON.stringify([files]), stderr: "" };
+    }
+    if (args[0] === "api" && args[1].includes("/check-runs?filter=latest")) {
+      return { status: 0, stdout: JSON.stringify([{ total_count: checkRuns.length, check_runs: checkRuns }]), stderr: "" };
+    }
+    const annMatch = args[0] === "api" && args[1].match(/\/check-runs\/(\d+)\/annotations$/);
+    if (annMatch) {
+      return { status: 0, stdout: JSON.stringify([annotationsByCheckId[Number(annMatch[1])] || []]), stderr: "" };
     }
     return { status: 1, stdout: "", stderr: `unexpected gh args: ${args.join(" ")}` };
   };
@@ -396,4 +409,126 @@ test("watchPr resets ciSettledAt when a new check becomes pending", async () => 
   // Poll 5 (11:02:55): remaining 0 -> clean
   assert.deepEqual(slept, [30_000, 30_000, 30_000, 25_000]);
   assert.equal(res.polls, 5);
+});
+
+test("parseArgs accepts bare --annotations and rejects invalid forms", () => {
+  assert.deepEqual(parseArgs(["snapshot", "--annotations", "--pr=42"]), {
+    command: "snapshot",
+    opts: { annotations: true, pr: "42" },
+  });
+  assert.throws(() => parseArgs(["snapshot", "--annotations=true"]), /Invalid or unknown flag/);
+  assert.throws(() => parseArgs(["snapshot", "--unknown"]), /Invalid or unknown flag/);
+});
+
+test("fetchSnapshot skips annotations by default and filters to PR-changed files when enabled", () => {
+  const calls = [];
+  const baseMock = makeMockGh({
+    checks: [{ name: "Go lint", state: "COMPLETED", bucket: "pass", link: "", completedAt: "2026-12-03T11:00:00Z" }],
+    files: [{ filename: "internal/app.go" }],
+    checkRuns: [
+      { id: 101, name: "Go lint", conclusion: "success", output: { annotations_count: 3 } },
+      { id: 102, name: "Clean job", conclusion: "success", output: { annotations_count: 0 } },
+    ],
+    annotationsByCheckId: {
+      101: [
+        { path: ".github", start_line: 2, end_line: 2, annotation_level: "warning", title: "", message: "Node 20 deprecated" },
+        { path: "other/untouched.go", start_line: 10, end_line: 10, annotation_level: "warning", title: "", message: "unrelated" },
+        { path: "internal/app.go", start_line: 42, end_line: 42, annotation_level: "warning", title: "noctx", message: "use ListenConfig" },
+      ],
+    },
+  });
+  const runGh = (args) => {
+    calls.push(args.join(" "));
+    return baseMock(args);
+  };
+
+  const snapDefault = fetchSnapshot({ runGh });
+  assert.deepEqual(snapDefault.annotations, []);
+  assert.equal(calls.some((c) => c.includes("/check-runs")), false);
+
+  const snapWithAnnotations = fetchSnapshot({ includeAnnotations: true, runGh });
+  assert.deepEqual(snapWithAnnotations.annotations, [
+    {
+      checkName: "Go lint",
+      checkId: 101,
+      checkConclusion: "success",
+      path: "internal/app.go",
+      startLine: 42,
+      endLine: 42,
+      level: "warning",
+      title: "noctx",
+      message: "use ListenConfig",
+    },
+  ]);
+  assert.equal(calls.some((c) => c.includes("/check-runs/102/annotations")), false);
+});
+
+test("watchPr defers annotation polling while checks are pending and wakes once settled", async () => {
+  let clock = Date.parse("2026-12-03T11:00:00Z");
+  let poll = 0;
+  const checkRunsPolls = [];
+  const res = await watchPr({
+    since: "2026-12-03T11:00:00Z",
+    includeAnnotations: true,
+    quietMinutes: 2,
+    intervalSeconds: 30,
+    runGh: (args) => {
+      if (args[0] === "pr" && args[1] === "view") poll += 1;
+      if (args[0] === "api" && args[1].includes("/check-runs?filter=latest")) checkRunsPolls.push(poll);
+      return makeMockGh({
+        checks: [
+          {
+            name: "Go lint",
+            state: poll < 2 ? "IN_PROGRESS" : "COMPLETED",
+            bucket: poll < 2 ? "pending" : "pass",
+            link: "",
+            completedAt: poll < 2 ? "" : "2026-12-03T11:00:25Z",
+          },
+        ],
+        files: [{ filename: "internal/app.go" }],
+        checkRuns: [{ id: 201, name: "Go lint", conclusion: "success", output: { annotations_count: 1 } }],
+        annotationsByCheckId: {
+          201: [{ path: "internal/app.go", start_line: 12, end_line: 12, annotation_level: "warning", title: "", message: "errorlint" }],
+        },
+      })(args);
+    },
+    now: () => clock,
+    sleep: async (ms) => { clock += ms; },
+  });
+  assert.equal(res.status, "actionable");
+  assert.equal(res.reason, "check-run annotation(s)");
+  assert.equal(poll, 2);
+  assert.deepEqual(checkRunsPolls, [2]);
+  assert.equal(res.snapshot.annotations.length, 1);
+});
+
+test("fetchSnapshot defers annotations while checks are pending or absent", () => {
+  const calls = [];
+  const runPending = (args) => {
+    calls.push(args.join(" "));
+    return makeMockGh({
+      checks: [
+        { name: "Go lint", state: "COMPLETED", bucket: "pass", link: "", completedAt: "2026-12-03T11:00:00Z" },
+        { name: "E2E", state: "IN_PROGRESS", bucket: "pending", link: "", completedAt: "" },
+      ],
+      files: [{ filename: "internal/app.go" }],
+      checkRuns: [{ id: 101, name: "Go lint", conclusion: "success", output: { annotations_count: 1 } }],
+      annotationsByCheckId: {
+        101: [{ path: "internal/app.go", start_line: 42, end_line: 42, annotation_level: "warning", title: "", message: "noctx" }],
+      },
+    })(args);
+  };
+
+  const pendingSnap = fetchSnapshot({ includeAnnotations: true, runGh: runPending });
+  assert.deepEqual(pendingSnap.annotations, []);
+  assert.equal(calls.some((c) => c.includes("/check-runs")), false);
+
+  const emptyCalls = [];
+  const runEmpty = (args) => {
+    emptyCalls.push(args.join(" "));
+    return makeMockGh({ noChecksExit: true })(args);
+  };
+  const emptySnap = fetchSnapshot({ includeAnnotations: true, runGh: runEmpty });
+  assert.deepEqual(emptySnap.annotations, []);
+  assert.equal(emptyCalls.some((c) => c.includes("/check-runs")), false);
 });

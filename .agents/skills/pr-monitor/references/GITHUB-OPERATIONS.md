@@ -19,17 +19,19 @@ Run the read-only snapshot helper (pass `--since=<iso>` after a push to filter
 to newly created feedback):
 
 ```bash
-node "<skill-dir>/scripts/pr-state.mjs" snapshot [--pr=<url|#number>] [--since=<iso>]
+node "<skill-dir>/scripts/pr-state.mjs" snapshot [--pr=<url|#number>] [--since=<iso>] [--annotations]
 git symbolic-ref --quiet --short HEAD
 git status --porcelain
 ```
 
 `snapshot` returns one JSON object containing `pr` (with `owner`, `repo`,
 `number`, `state`, `headRefName`, `headRefOid`, `reviewRequests`), `checks`
-(grouped with `failing` and `pending` arrays), `unresolvedThreads` (each with
-node `id`, `rootDatabaseId`, `hasNewComment`, and a flat `comments` array, not
-`comments.nodes`), `reviews`, `comments`, and `amendmentLog` (`{id, body}` or
-`null`).
+(grouped with `failing` and `pending` arrays), `annotations` (file-level
+check-run annotations on PR-changed files when `--annotations` is passed,
+excluding `.github` runner noise; `[]` otherwise), `unresolvedThreads` (each
+with node `id`, `rootDatabaseId`, `hasNewComment`, and a flat `comments` array,
+not `comments.nodes`), `reviews`, `comments`, and `amendmentLog` (`{id, body}`
+or `null`).
 
 Stop if `state` is not `OPEN`, the checked-out branch differs from
 `headRefName`, or `git status --porcelain` is non-empty.
@@ -51,6 +53,19 @@ For each failing check backed by GitHub Actions, extract its run ID from
 
 ```bash
 gh run view <run-id> --log-failed
+```
+
+### Check-run annotations (only when `--annotations` is requested)
+
+List PR-changed files and latest check runs with `output.annotations_count > 0`,
+then fetch each check run's annotations and filter out `.github` and untouched
+files:
+
+```bash
+gh api repos/<owner>/<repo>/pulls/<pr>/files --paginate --jq '.[].filename'
+gh api "repos/<owner>/<repo>/commits/<sha>/check-runs?filter=latest" --paginate \
+  --jq '.check_runs[] | select(.output.annotations_count > 0) | {id, name, conclusion}'
+gh api repos/<owner>/<repo>/check-runs/<check-run-id>/annotations --paginate
 ```
 
 ### Unresolved inline review threads (GraphQL)
@@ -216,6 +231,7 @@ immediately after `git push`.
      [--pr=<url|#number>] \
      --since=<push-timestamp-iso> \
      --ignore-actor="$(gh api user --jq .login)" \
+     [--annotations] \
      [--quiet-minutes=2] \
      [--max-wait-minutes=10] \
      [--interval-seconds=30]
@@ -227,8 +243,9 @@ immediately after `git push`.
    `--post-ci-wait` is explicitly set). When CI checks exist, it polls every
    30 seconds through the post-CI window (2 minutes quiet when no bot reviewer
    is pending, up to 10 minutes or `--post-ci-wait` when a bot is pending). It
-   exits early as soon as a failing check or new actionable review feedback
-   appears, and prints one JSON result (`status`: `clean`, `actionable`,
+   exits early as soon as a failing check, new actionable review feedback, or
+   (when `--annotations` is set and checks have settled) check-run annotations
+   appear, and prints one JSON result (`status`: `clean`, `actionable`,
    `closed`, or `timeout`).
 2. **Fallback:** If the helper cannot run, watch CI with
    `gh pr checks <pr> --watch --interval 15` (or `gh event listen` where

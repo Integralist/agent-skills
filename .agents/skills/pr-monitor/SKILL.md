@@ -5,7 +5,7 @@ description: >-
   and resolve threads, append a single amendment log, and monitor re-runs. Use
   when a PR fails CI, receives reviewer or bot comments, needs follow-up fixes
   pushed and logged, or needs watching until checks and bot reviews settle.
-argument-hint: "[--pr=<url|#number>] [--auto] [--loop[=<max-rounds>]] [--post-ci-wait=<minutes>] [steering]"
+argument-hint: "[--pr=<url|#number>] [--auto] [--loop[=<max-rounds>]] [--annotations] [--post-ci-wait=<minutes>] [steering]"
 allowed-tools: Bash(gh pr view:*), Bash(gh pr checks:*), Bash(gh run view:*), Bash(gh repo view:*), Bash(gh event listen:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git rev-parse:*), Bash(git symbolic-ref --quiet --short HEAD)
 metadata:
   model-tier: moderate
@@ -30,6 +30,12 @@ one consolidated PR comment, and monitor the re-run for delayed bot reviews.
 - **`--loop[=<max-rounds>]`:** Repeat the cycle while new actionable CI
   failures or review feedback arrive, up to `<max-rounds>` (default `5`).
   Without `--loop`, run one fix-and-monitor cycle and report the new PR state.
+- **`--annotations`:** Single-pass opt-in to inspect GitHub check-run
+  annotations on PR-changed files (such as non-blocking linter warnings on
+  passing checks). Checked once after all CI checks settle green (`pending`
+  and `failing` both empty); if CI was still running or failed before
+  annotations were inspected, keep `--annotations` until that settled green
+  pass finishes, then omit it on later watches and `--loop` rounds.
 - **`--post-ci-wait=<minutes>`:** Override the maximum wait past CI completion
   when monitoring for delayed review bots (default: 2 minutes quiet when no
   bot is pending, up to 10 minutes while a bot check or requested bot reviewer
@@ -60,18 +66,22 @@ Before querying or writing to GitHub, read
 1. **Resolve PR and collect feedback.** Use `--pr=<url|#number>` or infer the
    PR for the current branch. Confirm the local branch matches `headRefName`
    and the working tree is clean. Run `scripts/pr-state.mjs snapshot` (see
-   [GITHUB-OPERATIONS.md](references/GITHUB-OPERATIONS.md)) to collect PR
-   metadata, CI checks, paginated unresolved inline threads, reviews, issue
-   comments, and any existing amendment log in one call, then fetch failed job
-   logs for failing Actions runs. If checks or bot reviews are still in flight
-   with no failing checks or unresolved feedback yet, run step 6's monitor
-   window first and re-collect. If CI is green and no
-   unresolved feedback exists once settled, report the clean state and stop.
+   [GITHUB-OPERATIONS.md](references/GITHUB-OPERATIONS.md), passing
+   `--annotations` until one settled green pass has inspected them) to collect
+   PR metadata, CI checks, optional check-run annotations, paginated unresolved
+   inline threads, reviews, issue comments, and any existing amendment log in
+   one call, then fetch failed job logs for failing Actions runs. If checks or
+   bot reviews are still in flight with no failing checks or unresolved
+   feedback yet, run step 6's monitor window first (forwarding `--annotations`
+   if not yet inspected on settled green CI) and re-collect. If CI is green and
+   no unresolved feedback or requested annotations exist once settled, report
+   the clean state and stop.
 2. **Triage and verify.** Read and follow
    [FEEDBACK.md](../code-review/references/FEEDBACK.md) (and
    [SECURITY-FEEDBACK.md](../code-review/references/SECURITY-FEEDBACK.md) for
-   security findings) to check every CI failure and review item against the
-   codebase. Mark each **accept**, **push back**, or **can't verify**. Inspect
+   security findings) to check every CI failure, review item, and collected
+   check-run annotation against the codebase. Mark each **accept**, **push
+   back**, or **can't verify**. Inspect
    live PR bot comments, check-run summaries, and `.github/workflows/` to see
    whether any automated review bot hit a run cap and advertises an explicit
    manual trigger phrase; never hardcode or guess a trigger.
@@ -102,8 +112,10 @@ Before querying or writing to GitHub, read
    - **Single amendment log:** Create (round 1) or append via `PATCH` (later
      rounds) one consolidated tracking comment marked with
      `<!-- pr-monitor:log -->` listing each round's commit, fixes, push-backs,
-     and resolved thread count. Do not put `@mentions` inside edited updates to
-     avoid assuming edits notify anyone.
+     and resolved thread count. Check-run annotations cannot be replied to or
+     resolved on GitHub; record accepted annotation fixes and any skipped
+     warnings here. Do not put `@mentions` inside edited updates to avoid
+     assuming edits notify anyone.
    - **Capped review bot:** If an automated review bot hit its automatic run
      cap and explicitly states a manual trigger phrase, post a new comment
      with that exact trigger phrase once after pushing.
@@ -114,7 +126,9 @@ Before querying or writing to GitHub, read
    active CI checks and poll every 30s in code rather than LLM turns—stopping
    after 2 minutes quiet when no bot is pending, up to 10 minutes (or
    `--post-ci-wait`) while a bot is pending, or early on new failures or
-   actionable feedback:
+   actionable feedback. Keep `--annotations` only if it has not yet run on a
+   settled green pass (`pending` and `failing` both empty); omit it once
+   annotations have been inspected so skipped warnings do not re-trigger:
    - **With `--loop` or inside a subagent:** Watch inline. If `--loop` has
      rounds left and new issues arrive, start the next round; otherwise
      report the settled state. When `watch` returns `actionable` with no

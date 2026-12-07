@@ -92,7 +92,59 @@ export function isBotPlaceholderComment(comment) {
   );
 }
 
-export function fetchSnapshot({ prRef = null, since = null, ignoreActor = null, runGh = defaultRunGh } = {}) {
+function fetchCheckRunAnnotations(runGh, { owner, repo, number, headRefOid }) {
+  if (!headRefOid) return [];
+  const filesRaw = ghJson(runGh, ["api", `repos/${owner}/${repo}/pulls/${number}/files`, "--paginate", "--slurp"]);
+  const changedFiles = new Set(
+    (Array.isArray(filesRaw) ? filesRaw.flat() : []).map((f) => f?.filename).filter(Boolean),
+  );
+  if (changedFiles.size === 0) return [];
+
+  const checkRunsRaw = ghJson(runGh, [
+    "api",
+    `repos/${owner}/${repo}/commits/${headRefOid}/check-runs?filter=latest`,
+    "--paginate",
+    "--slurp",
+  ]);
+  const checkRuns = (Array.isArray(checkRunsRaw) ? checkRunsRaw : [checkRunsRaw]).flatMap(
+    (page) => page?.check_runs || [],
+  );
+
+  const annotations = [];
+  for (const run of checkRuns) {
+    if ((run?.output?.annotations_count || 0) <= 0) continue;
+    const annRaw = ghJson(runGh, [
+      "api",
+      `repos/${owner}/${repo}/check-runs/${run.id}/annotations`,
+      "--paginate",
+      "--slurp",
+    ]);
+    const items = Array.isArray(annRaw) ? annRaw.flat() : [];
+    for (const a of items) {
+      if (!a?.path || a.path === ".github" || !changedFiles.has(a.path)) continue;
+      annotations.push({
+        checkName: run.name || "unknown",
+        checkId: run.id,
+        checkConclusion: run.conclusion || null,
+        path: a.path,
+        startLine: a.start_line ?? null,
+        endLine: a.end_line ?? null,
+        level: a.annotation_level || "warning",
+        title: a.title || "",
+        message: a.message || "",
+      });
+    }
+  }
+  return annotations;
+}
+
+export function fetchSnapshot({
+  prRef = null,
+  since = null,
+  ignoreActor = null,
+  includeAnnotations = false,
+  runGh = defaultRunGh,
+} = {}) {
   const sinceMs = since ? Date.parse(since) : null;
   if (since && !Number.isFinite(sinceMs)) {
     throw new Error(`Invalid --since timestamp: ${since}`);
@@ -118,6 +170,10 @@ export function fetchSnapshot({ prRef = null, since = null, ignoreActor = null, 
   const checks = Array.isArray(checksRaw) ? checksRaw : [];
   const failingChecks = checks.filter((c) => c.bucket === "fail" || c.bucket === "cancel");
   const pendingChecks = checks.filter((c) => c.bucket === "pending");
+  const annotations =
+    includeAnnotations && checks.length > 0 && pendingChecks.length === 0
+      ? fetchCheckRunAnnotations(runGh, { owner, repo, number, headRefOid: prData.headRefOid })
+      : [];
 
   const unresolvedThreads = [];
   let cursor = null;
@@ -222,6 +278,7 @@ export function fetchSnapshot({ prRef = null, since = null, ignoreActor = null, 
       pending: pendingChecks,
       all: checks,
     },
+    annotations,
     unresolvedThreads,
     reviews,
     comments,
@@ -256,6 +313,7 @@ export async function watchPr({
   prRef = null,
   since = null,
   ignoreActor = null,
+  includeAnnotations = false,
   quietMinutes = 2,
   maxWaitMinutes = 10,
   explicitPostCiWait = false,
@@ -282,7 +340,13 @@ export async function watchPr({
 
   while (true) {
     polls += 1;
-    const snapshot = fetchSnapshot({ prRef, since: effectiveSince, ignoreActor, runGh });
+    const snapshot = fetchSnapshot({
+      prRef,
+      since: effectiveSince,
+      ignoreActor,
+      includeAnnotations,
+      runGh,
+    });
     if (snapshot.pr.state !== "OPEN") {
       return finish("closed", `PR state is ${snapshot.pr.state}`, snapshot);
     }
@@ -314,6 +378,10 @@ export async function watchPr({
       continue;
     }
 
+    if (includeAnnotations && snapshot.annotations.length > 0) {
+      return finish("actionable", "check-run annotation(s)", snapshot);
+    }
+
     if (ciSettledAt == null) {
       const completedAt = latestCheckCompletedAt(snapshot.checks.all);
       ciSettledAt = completedAt != null && completedAt <= currentMs ? completedAt : currentMs;
@@ -343,11 +411,17 @@ const ALLOWED_FLAGS = new Set([
   "post-ci-wait",
   "interval-seconds",
 ]);
+const BOOLEAN_FLAGS = new Set(["annotations"]);
 
 export function parseArgs(argv) {
   const [command, ...rest] = argv;
   const opts = {};
   for (const arg of rest) {
+    const boolMatch = arg.match(/^--([a-z-]+)$/);
+    if (boolMatch && BOOLEAN_FLAGS.has(boolMatch[1])) {
+      opts[boolMatch[1]] = true;
+      continue;
+    }
     const m = arg.match(/^--([a-z-]+)=(.+)$/);
     if (!m || !ALLOWED_FLAGS.has(m[1])) {
       throw new Error(`Invalid or unknown flag: ${arg} (use --key=value)`);
@@ -374,6 +448,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         prRef: opts.pr || null,
         since: opts.since || null,
         ignoreActor: opts["ignore-actor"] || null,
+        includeAnnotations: Boolean(opts.annotations),
       });
       console.log(JSON.stringify(snap, null, 2));
     } else if (command === "watch") {
@@ -383,6 +458,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         prRef: opts.pr || null,
         since: opts.since || null,
         ignoreActor: opts["ignore-actor"] || null,
+        includeAnnotations: Boolean(opts.annotations),
         quietMinutes: parsePositiveNumber("quiet-minutes", opts["quiet-minutes"], 2),
         maxWaitMinutes: parsePositiveNumber("max-wait-minutes", maxWait, 10),
         explicitPostCiWait,
@@ -390,7 +466,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       });
       console.log(JSON.stringify(res, null, 2));
     } else {
-      console.error("Usage: pr-state.mjs <snapshot|watch> [--pr=<ref>] [--since=<iso>] [--ignore-actor=<login>] [--quiet-minutes=2] [--max-wait-minutes=10] [--post-ci-wait=<minutes>] [--interval-seconds=30]");
+      console.error("Usage: pr-state.mjs <snapshot|watch> [--pr=<ref>] [--since=<iso>] [--ignore-actor=<login>] [--annotations] [--quiet-minutes=2] [--max-wait-minutes=10] [--post-ci-wait=<minutes>] [--interval-seconds=30]");
       process.exit(2);
     }
   } catch (err) {
