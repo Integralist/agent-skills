@@ -11,6 +11,7 @@
     "showQuota": true,
     "showAgent": true
   },
+  "fusionTier": "high",
   "hooks": {
     "sessionEnd": [
       {
@@ -37,7 +38,7 @@
   },
   "includeCoAuthoredBy": false,
   "mergeStrategy": "rebase",
-  "model": "claude-opus-4.6",
+  "model": "auto",
   "renderMarkdown": true,
   "screenReader": false,
   "skillDirectories": [
