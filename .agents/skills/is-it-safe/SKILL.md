@@ -50,8 +50,9 @@ attribution.
    tests only in an evidenced disposable sandbox isolated from host files,
    credentials, and production. For a blocking cross-module path, use at most
    one independent read-only refuter as INVESTIGATION.md describes.
-5. **Report.** Follow REPORT.md, verdict first. List every confirmed material
-   risk worst-first, summarise verification and spec status, note what wasn't
+5. **Report.** Follow REPORT.md, verdict first, with plain-English newcomer
+   context and scannable bullets. List every confirmed material risk
+   worst-first, summarise verification and spec status, note what wasn't
    checked, and keep unknowns separate.
 6. **Offer a PR comment.** For a PR, ask “💬 Should I post a review comment to
    the PR?” Post nothing unless the user says yes. Then post one top-level

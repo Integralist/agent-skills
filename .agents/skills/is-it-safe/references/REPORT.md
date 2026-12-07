@@ -23,17 +23,34 @@ beside each verdict:
 
 ## Report
 
-Keep it short. Read and follow [voice-product](../../voice-product/SKILL.md):
-plain language for a human who may act. Check `GLOSSARY.md` (or `CONTEXT.md`)
-and link or gloss unfamiliar components and actors on first mention using
-[NEWCOMER-NARRATIVE.md](../../shared/NEWCOMER-NARRATIVE.md#narrative-craft)'s
-link-or-gloss rule (skip its `Problem`/`Solution` sections and diagram). Name
-the concrete actor and environment (for example, "another user logged into the
-same host," not "an unauthenticated caller"), and attribute quoted numbers or
-timings to their exact source (such as the PR's local benchmark vs production
-traffic). Keep each causal path, preconditions, `path:line` evidence,
-uncertainty, and mitigation. List every confirmed material finding worst-first
-(up to five). Don't pad `PROCEED` with generic risks.
+Make the output fast to scan for both humans and agents. Before drafting, read
+and follow [voice-product](../../voice-product/SKILL.md) for plain wording,
+[voice-adhd](../../voice-adhd/SKILL.md) for answer-first structure and short
+flat bullets, and [NEWCOMER-NARRATIVE.md](../../shared/NEWCOMER-NARRATIVE.md)
+for newcomer context (skip its `Problem`/`Solution` headings and diagram).
+
+- **Open with newcomer context:** Right under the verdict, state the scope and
+  explain what the change does in one or two plain sentences so a reader who
+  hasn't opened the PR understands the system and behaviour involved.
+- **No walls of text:** Use the `###` headings and labelled bullets below.
+  Keep each bullet to one or two short sentences. Never pack multiple findings,
+  semicolon-chained clauses, or long lists of inline file paths into one dense
+  paragraph.
+- **Separate prose from citations:** Explain the trigger, behaviour, and
+  consequence in plain English, then put exact `path:line` citations (and the
+  source of any quoted numbers) in each finding's `**Evidence:**` bullet.
+- **Link or gloss unfamiliar terms once:** Check `GLOSSARY.md` (or
+  `CONTEXT.md`) and follow
+  [NEWCOMER-NARRATIVE.md](../../shared/NEWCOMER-NARRATIVE.md#narrative-craft)'s
+  link-or-gloss rule. Name the concrete actor and environment (for example,
+  "another user logged into the same host," not "an unauthenticated caller").
+- **Explain reversibility plainly:** In `**Impact & rollback:**`, state
+  reversibility in plain words—`Reversible (two-way door)`, `Hard to undo
+  (one-way door)`, or `Reversibility unknown`—then say who or what is affected
+  and what rollback restores or cannot undo.
+- **Run the newcomer check before replying:** Verify a reader without repo
+  memory can tell what the PR changes, what could go wrong, how hard it is to
+  undo, and what to do next.
 
 ```txt
 BAD:  Contributor-controlled test code could expose credentials.
@@ -43,78 +60,102 @@ GOOD: If we run the PR's test without isolation, its code runs on the test
       otherwise, skip it.
 ```
 
+List every confirmed material finding worst-first (up to five). Don't pad
+`PROCEED` with generic risks. Omit `### Verification & specs` in subagent
+mode when those checks are skipped.
+
 For Model, report the exact session model ID and effort from
 `$CLAUDE_EFFORT` (Claude Code) or `$PI_REASONING_LEVEL` (Pi), else
-`effort unknown`. Report measured elapsed time, not an estimate.
-
-Lead with the verdict and scope. Use the matching format without adding
-headings to the report. Omit `**Verification & specs:**` in subagent mode when
-those checks are skipped. Include the `**Model:**` / `**Elapsed:**` footer in
-chat; omit it from approved PR comments.
+`effort unknown`. Report measured elapsed time, not an estimate. Include the
+`🤖 **Model:**` / `**Elapsed:**` footer in chat; omit it from approved PR
+comments.
 
 **HOLD or STOP**
 
 ````markdown
-🟡 **HOLD** — <recommendation and scope reviewed>
+🟡 **HOLD** — <plain-English verdict and main reason>
 
-1. **<Worst risk title>** (<one-way door | two-way door | door unknown>):
-   <What triggers the failure, why it is practical in the real environment,
-   and what happens, with `path:line` citations and source of any figures.
-   State blast radius, what rollback restores or can't undo, and the smallest
-   mitigation or check.>
-2. **<Next independent material risk, if any>** (<door type>): <Same concise
-   shape; omit numbering if only one finding.>
+- **Scope:** <PR, branch, commit, or pending local changes and base>
+- **What this changes:** <1–2 plain sentences on the system and behaviour
+  changed, naming whether production code, manifests, or policies are touched.>
 
-**Verification & specs:** <CI status (for PRs); spec gate result; acceptance
-tests wired or missing-validation warning.>
+### 1. <Short risk title>
 
-**Not checked:** <Brief reminder of skipped areas, e.g. code style, design,
-maintainability, unrun tests.>
+- **What happens:** <1–2 plain sentences: what triggers the failure, why it is
+  practical in the real environment, and what goes wrong.>
+- **Impact & rollback:** <Reversible (two-way door) | Hard to undo (one-way
+  door) | Reversibility unknown> — <who or what is affected, and what rollback
+  restores or cannot undo.>
+- **Before commit or merge:** <Smallest concrete mitigation, check, or explicit
+  decision.>
+- **Evidence:** `path/to/file.ext:line` <and source of any quoted numbers>
 
-**Model:** `<model ID>` (<effort> effort) · **Elapsed:** <measured time>
+### Verification & specs
+
+- **CI:** <Pass/fail/pending summary for PRs, or "Local target (no PR CI)">
+- **Specs:** <Living spec and delta status, or "Exempt (non-behavioural)">
+- **Acceptance tests:** <Wired and running, or ⚠️ missing-validation warning>
+
+### Not checked
+
+- <Brief list of skipped areas, e.g. code style, design, maintainability,
+  unrun tests.>
+
+🤖 **Model:** `<model ID>` (<effort> effort) · **Elapsed:** <measured time>
 ````
 
-A two-way door can still warrant STOP if the impact before rollback is
-unacceptable.
+Add `### 2.`, `### 3.`, etc. (up to five) for additional independent material
+risks; omit the number prefix when there is only one finding. A two-way door
+can still warrant `STOP` if the impact before rollback is unacceptable.
 
 **PROCEED**
 
 ````markdown
-🟢 **PROCEED** — <scope reviewed>
+🟢 **PROCEED** — <plain-English verdict>
 
-<One sentence on what keeps the worst credible outcome from happening,
-with a `path:line` citation.>
+- **Scope:** <PR, branch, commit, or pending local changes and base>
+- **What this changes:** <1–2 plain sentences on the system and behaviour
+  changed.>
+- **Why it looks safe:** <1–2 plain sentences on what keeps the worst credible
+  outcome from happening.>
+- **Evidence:** `path/to/file.ext:line`
 
-**Verification & specs:** <CI status (for PRs); spec gate result; acceptance
-tests status.>
+### Verification & specs
+
+- **CI:** <Pass summary for PRs, or "Local target (no PR CI)">
+- **Specs:** <Spec gate result>
+- **Acceptance tests:** <Acceptance-test status>
 
 🔵 **NOTE:** <Optional—include only for an evidenced non-activating risk
 (such as an off-by-default setting or already-deployed bug) or a missing spec
 on a behavioural change in a repo without `docs/specs/`. Omit otherwise.>
 
-**Not checked:** <Brief reminder of skipped areas, e.g. code style, design,
-maintainability, unrun tests.>
+### Not checked
 
-**Model:** `<model ID>` (<effort> effort) · **Elapsed:** <measured time>
+- <Brief list of skipped areas, e.g. code style, design, maintainability,
+  unrun tests.>
+
+🤖 **Model:** `<model ID>` (<effort> effort) · **Elapsed:** <measured time>
 ````
 
 **UNKNOWN**
 
 ````markdown
-⚪ **UNKNOWN** — <scope reviewed and what couldn't be assessed>
+⚪ **UNKNOWN** — <plain-English statement of what couldn't be assessed>
 
-**Needed:** <The input, access, or evidence that would unblock the review.>
+- **Scope:** <target requested>
+- **Needed:** <The input, access, or evidence that would unblock the review.>
 
-**Model:** `<model ID>` (<effort> effort) · **Elapsed:** <measured time>
+🤖 **Model:** `<model ID>` (<effort> effort) · **Elapsed:** <measured time>
 ````
 
-For any verdict, add a separate **Not confirmed:** line before the footer only
-if the gap could change the decision and isn't already stated.
+For any verdict, add a separate `**Not confirmed:**` bullet before the footer
+only if a gap could change the decision and isn't already stated.
 
 Every posted `is-it-safe` PR comment—including revised verdicts or follow-up
 drafts—must start with this exact attribution (explicitly overriding general
 no-AI-attribution rules), followed by the matching report format above without
-the `**Model:**` / `**Elapsed:**` footer:
+the `🤖 **Model:**` / `**Elapsed:**` footer:
 
 ```txt
 🤖 This review was written by an LLM agent (`<model ID>`, <effort> effort).
