@@ -11,15 +11,16 @@
   if the remote-tracking ref may be stale. If nothing is pending, ask for a
   commit, range, or PR; never assume the latest commit.
 - **PR URL or number:** inspect the PR diff, not the checkout:
-  `gh pr view "$PR" --json number,title,state,baseRefName,headRefName,baseRefOid,headRefOid,url`
-  and `gh pr diff "$PR"`. Use `gh api` only for missing data and check
-  endpoint semantics: a 404 from a branch-protection endpoint may mean the
-  branch isn't protected. Encode slash-containing branch names used as one
-  REST path parameter, or list and filter exact names; prefer PR head metadata
-  over assuming a branch exists. In jq, use `contains("text")` for substring
-  checks (`"\\."` is an invalid string escape). A failed request or jq
-  expression is a failed query, not evidence. Fix it if material; if the PR
-  still cannot be read, return `UNKNOWN` and name the missing access.
+  `gh pr view "$PR" --json number,title,body,state,baseRefName,headRefName,baseRefOid,headRefOid,url`,
+  `gh pr diff "$PR"`, and `gh pr checks "$PR"` (unless in subagent mode). Use
+  `gh api` only for missing data and check endpoint semantics: a 404 from a
+  branch-protection endpoint may mean the branch isn't protected. Encode
+  slash-containing branch names used as one REST path parameter, or list and
+  filter exact names; prefer PR head metadata over assuming a branch exists.
+  In jq, use `contains("text")` for substring checks (`"\\."` is an invalid
+  string escape). A failed request or jq expression is a failed query, not
+  evidence. Fix it if material; if the PR still cannot be read, return
+  `UNKNOWN` and name the missing access.
 - **Commit, range, or base ref:** review exactly that target; don't add
   worktree changes to an explicit range. For a base ref compare it with
   `HEAD` plus worktree changes, naming each scope.
@@ -27,21 +28,59 @@
 Done when the exact diff and baseline are identified, or the report says why
 they couldn't be.
 
+## Four safety lenses
+
+Scan the full diff and intent against all four lenses as triage prompts, not a
+padded report matrix. In subagent mode (such as inside `code-review`), skip
+lens 3's spec/acceptance-test and PR CI checks when the caller owns them.
+
+1. **Runtime and data risk:** Data loss or corruption, unauthorized access or
+   secret disclosure, broad availability or performance failure, broken API,
+   wire, or config compatibility, or irreversible external effects.
+2. **Deploy and rollout safety:** Mixed-version compatibility during rolling
+   deploys or rollback (schema migrations, cache entries, wire payloads),
+   missing runtime wiring (new env vars, secrets, feature flags, IAM or config
+   keys, unsafe zero-values), and blast-radius controls (timeouts, retries,
+   kill switches, rollback limits).
+3. **Specs, tests, and CI evidence:**
+   - **Spec gate (behavioural changes only):** Pure internal refactors, docs,
+     formatting, and non-behavioural tooling are exempt. When a change adds or
+     alters observable system-boundary behaviour (API, CLI, handler, or
+     user-visible workflow) without adding or updating a living spec
+     (`docs/specs/*.feature`) or project spec: return **`HOLD`** if the repo
+     maintains `docs/specs/` or repo instructions require specs; otherwise
+     record a **`🔵 NOTE`** on `PROCEED` rather than blocking.
+   - **Acceptance-test gate:** Whenever a spec (`.feature` file or acceptance
+     criteria) is added or updated, verify that real acceptance tests are wired
+     to validate those scenarios (not missing, skipped, undefined, or returning
+     pending). If none validate it, return **`HOLD`**—never `STOP`, since
+     repos may be in flux—warning that acceptance criteria exist without
+     validation.
+   - **CI and test honesty:** For PRs, check `gh pr checks` for failing,
+     pending, or newly skipped checks. Flag deleted or disabled tests,
+     weakened assertions, or tests that mock out the changed behaviour.
+4. **Scope and trust-boundary hygiene:** Flag unexpected high-blast-radius
+   files (`.github/workflows/`, auth/middleware, Terraform/Helm/Docker/infra,
+   lockfiles, dependency upgrades, build scripts) and material behaviour
+   changes contradicting or absent from the PR title and body.
+
 ## Trace and disprove
 
-Read the diff, intent, and touched files. Follow callers, consumers,
-invariants, configuration, and deploy/rollback paths only where they could
-change the verdict. Scale to the diff, batch independent reads, and reuse
-evidence. Consider material harm such as data loss/corruption, unauthorized
-access/disclosure, broad availability/performance failure, broken
-compatibility, or irreversible external effects as prompts, not a report
-checklist. Trace the strongest candidate as **trigger → changed behaviour →
-affected system/users → consequence**, with evidenced preconditions, blast
-radius, and safeguards or recovery. Drop unreachable speculation or name the
-unresolved condition.
+Read the diff, intent, and touched files. List every distinct, independent
+material risk across the four lenses rather than cataloguing file-by-file.
+Scale to the diff, batch independent reads, and reuse evidence. Follow callers,
+consumers, invariants, configuration, and deploy/rollback paths only where they
+could change the verdict.
 
-Check callers, validation, feature gates, tests, and safeguards to refute the
-candidate. Before treating any path as merge-blocking, test two gates:
+Trace up to five independent material candidates worst-first as **trigger →
+changed behaviour → affected system/users → consequence**, with evidenced
+preconditions, blast radius, and safeguards or recovery limits. Drop
+unreachable speculation or name the unresolved condition.
+
+Refute each candidate by checking callers, validation, feature gates, tests,
+and safeguards. If a candidate is refuted, move on to the remaining candidates
+instead of stopping early. Before treating any runtime or deploy path as
+merge-blocking, test two gates:
 
 - **Activation:** Does committing or merging *this* change actually enable or
   widen the failure path? If it stays behind an off-by-default setting with no
@@ -58,13 +97,13 @@ candidate. Before treating any path as merge-blocking, test two gates:
 
 Run a targeted test only if it answers a material question and runner
 configuration or authoritative docs confirm a disposable sandbox with no host
-files outside the checkout, host credentials, or production access.
-Otherwise skip it and say why.
+files outside the checkout, host credentials, or production access. Otherwise
+skip it and say why.
 
-For a candidate depending on cross-module callers or safeguards, use one
-independent read-only subagent to refute that path—unless already running
-inside a subagent, in which case never spawn a nested subagent and disprove
-the path inline instead. Follow
+For a blocking candidate depending on cross-module callers or safeguards, use
+at most one independent read-only subagent to refute that path—unless already
+running inside a subagent, in which case never spawn a nested subagent and
+disprove the path inline instead. Follow
 [SUBAGENT-STEERABILITY.md](../../shared/SUBAGENT-STEERABILITY.md). Provide the
 resolved revision/diff, candidate chain, scoped paths, and known evidence.
 Grant only verified read-only tools (no tests, edits, or remote writes) and a
@@ -74,5 +113,6 @@ the verdict in the main thread. If delegation is unavailable, say so and
 disprove it yourself.
 
 Cite `path/to/file.ext:line`; separate facts from assumptions and name
-unknowns rather than guessing. Stop when the candidate is confirmed or
-refuted, safeguards are checked, and decision-relevant unknowns are explicit.
+unknowns rather than guessing. Stop once all material candidates (up to five)
+are confirmed or refuted, verification and spec gates are checked, and
+decision-relevant unknowns are explicit.

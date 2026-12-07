@@ -5,14 +5,18 @@
 Choose by evidence; use no score or impact matrix. Keep the colored marker
 beside each verdict:
 
-- 🟢 **PROCEED:** no concrete, practical failure path activated by committing
-  or merging this change in the inspected scope; not a guarantee of no risk.
+- 🟢 **PROCEED:** no practical failure activated by committing or merging this
+  change in the inspected scope, and applicable spec, acceptance-test, and CI
+  gates pass; not a guarantee of no risk.
 - 🟡 **HOLD:** committing or merging activates a practical, material risk that
-  needs mitigation or an explicit decision, and holding this change prevents
+  needs mitigation or an explicit decision, fails a required spec or
+  acceptance-test gate (missing required spec, or updated spec with no
+  validating acceptance tests), or has failing/blocked CI, and holding prevents
   or defers the harm.
 - 🔴 **STOP:** evidence establishes a severe, practical, release-blocking
-  consequence activated by this change with no effective safeguard; recommend
-  against commit/merge until fixed.
+  runtime, data, security, or deploy consequence activated by this change with
+  no effective safeguard; recommend against commit/merge until fixed. Never
+  use `STOP` solely for missing acceptance tests.
 - ⚪ **UNKNOWN:** the target, source, or a decisive precondition couldn't be
   assessed reliably. Name missing access/evidence; claim neither safe nor
   unsafe.
@@ -27,9 +31,9 @@ link-or-gloss rule (skip its `Problem`/`Solution` sections and diagram). Name
 the concrete actor and environment (for example, "another user logged into the
 same host," not "an unauthenticated caller"), and attribute quoted numbers or
 timings to their exact source (such as the PR's local benchmark vs production
-traffic). Keep the causal path, preconditions, `path:line` evidence,
-uncertainty, and mitigation. Lead with the worst outcome; add another only if
-independently material. Don't pad `PROCEED` with generic risks.
+traffic). Keep each causal path, preconditions, `path:line` evidence,
+uncertainty, and mitigation. List every confirmed material finding worst-first
+(up to five). Don't pad `PROCEED` with generic risks.
 
 ```txt
 BAD:  Contributor-controlled test code could expose credentials.
@@ -44,7 +48,8 @@ For Model, report the exact session model ID and effort from
 `effort unknown`. Report measured elapsed time, not an estimate.
 
 Lead with the verdict and scope. Use the matching format without adding
-headings to the report. Include the `**Model:**` / `**Elapsed:**` footer in
+headings to the report. Omit `**Verification & specs:**` in subagent mode when
+those checks are skipped. Include the `**Model:**` / `**Elapsed:**` footer in
 chat; omit it from approved PR comments.
 
 **HOLD or STOP**
@@ -52,15 +57,19 @@ chat; omit it from approved PR comments.
 ````markdown
 🟡 **HOLD** — <recommendation and scope reviewed>
 
-<One short paragraph: what triggers the failure, why that trigger is
-practical in the real operating environment, and what happens. Cite the
-evidence as `path:line` and name the source of any quoted figures.>
+1. **<Worst risk title>** (<one-way door | two-way door | door unknown>):
+   <What triggers the failure, why it is practical in the real environment,
+   and what happens, with `path:line` citations and source of any figures.
+   State blast radius, what rollback restores or can't undo, and the smallest
+   mitigation or check.>
+2. **<Next independent material risk, if any>** (<door type>): <Same concise
+   shape; omit numbering if only one finding.>
 
-**Blast radius and rollback:** <Who or what is likely affected, and what
-would widen the impact if material. One-way door, two-way door, or
-unknown: what rollback restores and what it can't undo.>
+**Verification & specs:** <CI status (for PRs); spec gate result; acceptance
+tests wired or missing-validation warning.>
 
-**Before commit or merge:** <Smallest useful mitigation or check.>
+**Not checked:** <Brief reminder of skipped areas, e.g. code style, design,
+maintainability, unrun tests.>
 
 **Model:** `<model ID>` (<effort> effort) · **Elapsed:** <measured time>
 ````
@@ -76,9 +85,15 @@ unacceptable.
 <One sentence on what keeps the worst credible outcome from happening,
 with a `path:line` citation.>
 
-🔵 **NOTE:** <Optional—include only for an evidenced risk that does not
-activate on this merge, such as an off-by-default setting or an
-already-deployed bug. Omit otherwise.>
+**Verification & specs:** <CI status (for PRs); spec gate result; acceptance
+tests status.>
+
+🔵 **NOTE:** <Optional—include only for an evidenced non-activating risk
+(such as an off-by-default setting or already-deployed bug) or a missing spec
+on a behavioural change in a repo without `docs/specs/`. Omit otherwise.>
+
+**Not checked:** <Brief reminder of skipped areas, e.g. code style, design,
+maintainability, unrun tests.>
 
 **Model:** `<model ID>` (<effort> effort) · **Elapsed:** <measured time>
 ````

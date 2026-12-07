@@ -72,8 +72,9 @@ is configured and available in the session; otherwise use the main model (never
 downgrade) and report which model ran. Give it `DIFF_PATH`, `CONTEXT_PATH`, the
 changed-file list, and the absolute paths to `is-it-safe/SKILL.md` and its
 references; explicitly instruct it to stay read-only, disprove inline without
-spawning nested subagents, skip PR-comment offers, and return its verdict,
-traced failure path, unknowns, and `COMPLETE`/`INCOMPLETE` status.
+spawning nested subagents, skip PR-comment offers and spec/CI checks owned by
+other reviewers, and return its verdict, traced failure path(s), unknowns, and
+`COMPLETE`/`INCOMPLETE` status.
 
 Start a separate read-only **newcomer spec reviewer** whenever the diff adds or
 modifies `.feature` files or `## Acceptance Criteria` Gherkin blocks. Give it a
@@ -186,12 +187,13 @@ assigned lenses. A defect belongs to the profile whose question it answers.
 If `--plan` was passed but no intent document was found, skip the separate
 adherence review and say so once.
 
-7. **Adversarial safety (`is-it-safe`):** What is the worst credible
-   consequence of committing or merging these exact changes? Follow
+7. **Adversarial safety (`is-it-safe`):** What are the worst credible
+   consequences of committing or merging these exact changes? Follow
    [is-it-safe](../../is-it-safe/SKILL.md) against the reviewed snapshot: trace
-   one evidence-backed `trigger → changed behaviour → affected system/users →
-   consequence` path and try to disprove it inline (never spawn a nested
-   subagent, run unisolated tests, or offer a PR comment).
+   evidence-backed `trigger → changed behaviour → affected system/users →
+   consequence` path(s) across runtime, deploy, and trust-boundary risks and try
+   to disprove each inline (never spawn a nested subagent, run unisolated
+   tests, duplicate spec/CI checks, or offer a PR comment).
 8. **Newcomer spec clarity:** Can someone new to the repo understand the
    changed acceptance criteria without reading code? Run a blank-slate pass
    against [SPEC-FORMAT.md#newcomer-check](../../shared/SPEC-FORMAT.md#newcomer-check)

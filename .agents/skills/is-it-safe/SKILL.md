@@ -1,52 +1,58 @@
 ---
 name: is-it-safe
 description: >-
-  Find the worst credible consequence of committing or merging a code change.
-  Use when the user asks whether the current branch, a commit or range, or a
-  pull request is safe to commit or merge, or when code-review runs an
-  adversarial safety pass.
+  Assess whether a branch, commit, range, or pull request is safe to merge and
+  deploy across runtime, rollout, verification, and scope risks. Use when the
+  user asks if changes are safe to commit, merge, or deploy, or when
+  code-review runs an adversarial safety pass.
 argument-hint: "[--target=<pr-url|#number|commit|ref>] [steering]"
 metadata:
   model-tier: complex
 ---
 
-Determine the worst credible consequence of committing or merging these exact
-changes; trace one evidence-backed failure path. This is adversarial impact
-analysis, not a code review or risk matrix.
+Determine whether committing, merging, and deploying these exact changes is
+safe—without needing a full code review. Trace every distinct, evidence-backed
+material risk across four lenses: runtime and data, deploy and rollout, specs,
+tests, and CI, and scope and trust boundaries.
 
 **Read-only.** Change, approve, commit, push, or merge nothing; post a PR
-comment only after approval in step 6. Judge reachability and consequence, not
-style or maintainability. A test gap isn't proof of a defect; a passing suite
-isn't proof of safety. State your evidence. When invoked inside a subagent
-(such as from `code-review`), keep disproof inline with no nested subagents
-and skip step 6.
+comment only after approval in step 6. Judge merge and deploy risk, not code
+style, design, or maintainability. A test gap isn't proof of a runtime defect;
+passing CI isn't proof of safety. State your evidence.
 
-Read [INVESTIGATION.md](references/INVESTIGATION.md) for target resolution,
-impact tracing, and disproof. Read [REPORT.md](references/REPORT.md) for
-verdicts, report format, and PR-comment attribution.
+**Subagent mode.** When invoked inside a subagent (such as from
+[code-review](../code-review/SKILL.md)), keep disproof inline with no nested
+subagents, skip step 6, and skip checks the caller already owns (spec and
+acceptance-test gates and PR CI status).
+
+Read [INVESTIGATION.md](references/INVESTIGATION.md) for target resolution, the
+four lenses, multi-risk tracing, and disproof. Read
+[REPORT.md](references/REPORT.md) for verdicts, report format, and PR-comment
+attribution.
 
 1. **Start the clock.** Record `date +%s` now and just before reporting.
    Report elapsed time for every outcome, including `UNKNOWN` and “nothing
    pending.” If no reliable clock is available, say so; don't estimate.
 2. **Resolve the target.** Follow INVESTIGATION.md for the supplied `--target`
-   (or default to pending local changes).
-   Keep committed and worktree changes distinct. If nothing is pending, say so
-   and ask for a commit, range, or PR; never assume the latest commit.
-3. **Trace the worst outcome.** Read the full diff, intent, and relevant
-   callers, consumers, invariants, configuration, and deploy/rollback paths.
-   Follow a concrete trigger → changed behaviour → affected system/users →
-   consequence, including evidenced preconditions, blast radius, and
-   safeguards. Drop unreachable speculation.
-4. **Try to disprove it.** Check callers, validation, feature gates, tests,
-   and safeguards. Verify that this commit or merge actually activates the
-   risk and that the trigger is practical in the real operating environment.
-   Run tests only in an evidenced disposable sandbox isolated from host files,
-   credentials, and production. For material cross-module paths, use one
-   independent read-only refuter as INVESTIGATION.md describes. Cite evidence;
-   separate facts, assumptions, and unknowns. Stop when confirmed or
-   refuted and decision-relevant unknowns are explicit.
-5. **Report.** Follow REPORT.md, verdict first. Lead with the worst outcome;
-   add another only if independently material. Keep unknowns separate.
+   (or default to pending local changes). Keep committed and worktree changes
+   distinct. For PRs, also check CI status. If nothing is pending, say so and
+   ask for a commit, range, or PR; never assume the latest commit.
+3. **Triage across all four lenses.** Read the full diff, intent, and
+   changed-file surfaces to list every distinct material risk—runtime/data,
+   deploy/rollout, specs/tests/CI, and scope/trust boundaries—before tracing
+   callers.
+4. **Trace and try to disprove each candidate.** Trace up to five independent
+   material risks worst-first as trigger → changed behaviour → affected
+   system/users → consequence, with blast radius, safeguards, and rollback
+   limits. Test the Activation and Practicality gates for runtime/deploy risks,
+   and apply the spec and acceptance-test gates from INVESTIGATION.md. If a
+   candidate is refuted, continue to the next rather than stopping early. Run
+   tests only in an evidenced disposable sandbox isolated from host files,
+   credentials, and production. For a blocking cross-module path, use at most
+   one independent read-only refuter as INVESTIGATION.md describes.
+5. **Report.** Follow REPORT.md, verdict first. List every confirmed material
+   risk worst-first, summarise verification and spec status, note what wasn't
+   checked, and keep unknowns separate.
 6. **Offer a PR comment.** For a PR, ask “💬 Should I post a review comment to
    the PR?” Post nothing unless the user says yes. Then post one top-level
    comment, not inline, starting with REPORT.md's mandatory `🤖` attribution
