@@ -17,7 +17,12 @@ instead. For a PR or diff, follow callers, dependencies, and neighbouring
 modules only as far as needed to establish ownership; do not scan the whole
 codebase. Read nearby package docs, `GLOSSARY.md`, and ADRs. If only
 `CONTEXT.md` exists, use it and note it is the legacy glossary. Continue when
-you can name the code being traced and its neighbours.
+you can name the code being traced and its neighbours. When the target
+imports an owned internal library (such as a workspace or same-org package
+in the dependency manifest), inspect its relevant code read-only from a
+sibling checkout, local dependency cache, or vendored source so you see both
+sides of the seam; if the source is unreachable, record the uninspected side
+under Unknowns instead of treating it as a fixed external dependency.
 
 ## 2. Map the current state
 
@@ -58,6 +63,9 @@ Use source evidence to check:
   several modules, or callers must know an implementation detail.
 - Whether callers handle an ordinary case or configuration choice that the
   owning module could handle once.
+- Whether sequential stages (such as middleware or pipeline steps) rely on
+  implicit execution order or untyped shared context instead of an explicit
+  interface.
 - Whether dependencies cross the seam in the right direction, and whether a
   seam—existing or proposed—has a second adapter to justify it.
 - Whether moving logic would improve locality or leverage without pushing

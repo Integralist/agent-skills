@@ -68,6 +68,10 @@ Use these terms exactly; the shared vocabulary is deliberate. Prefer them to
   Needing to test past it means the module has the wrong shape.
 - **One adapter is a hypothetical seam; two make it real.** Add a seam only
   when something actually varies across it, typically production and test.
+- **Owned companion packages are movable seams.** Distinguish internal shared
+  libraries your team controls from third-party dependencies. When code under
+  review crosses into a same-org or workspace package, inspect both sides of
+  the seam before proposing a workaround in the caller.
 - **Testable by construction.** Accept dependencies rather than creating them
   inside, and return results rather than mutating shared state, so tests can
   supply inputs and check outputs at the interface.

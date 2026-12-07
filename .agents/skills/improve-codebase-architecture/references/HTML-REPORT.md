@@ -26,10 +26,15 @@ danger role and strength a text label so colour is never the only signal.
 - **Badges:** strength (`Strong`, `Worth exploring`, or `Speculative`)
   and dependency category (`in-process`, `local-substitutable`,
   `ports & adapters`, or `mock`).
-- **Files** in small monospace text.
+- **Files** in small monospace text (prefix with the repo name when a
+  candidate spans an owned companion package).
 - **Before/after diagram,** the centrepiece, in two columns on wide screens
   and stacked on narrow screens.
-- **Problem** and **Solution,** one sentence each.
+- **Problem** and **Solution,** 1–2 plain-English sentences each, readable by
+  a newcomer: say what goes wrong today and what changes in domain terms
+  (glossing unfamiliar terms once, not listing symbols). When a fix crosses
+  an owned companion package, note cross-repo coordination cost—or flag the
+  uninspected side if its source was unreachable.
 - **Wins,** six words or fewer each, naming the gain in glossary terms:
   “locality: bugs concentrate in one module”, “Delete 4 shallow wrappers”,
   not “easier to maintain”.

@@ -31,19 +31,27 @@ as decisions not to relitigate.
    weight the parts of the codebase that change most. Take the user's
    direction if they gave one (a module, subsystem, or pain point).
    Otherwise walk back a good stretch of `git log --oneline` for the files
-   and areas that keep coming up, widening the net if changes are scattered.
-   Read the glossary and any ADRs for that area. Done when you know where to
-   look.
+   and areas that keep coming up—including repeated bumps or workarounds for
+   an owned internal library—widening the net if changes are scattered. When
+   high-churn areas import a workspace or same-org package from the
+   dependency manifest, include its relevant code read-only from a sibling
+   checkout, local dependency cache, or vendored source so both sides of the
+   seam are visible; if the source is unreachable, note the uninspected side
+   rather than treating it as immutable. Read the glossary and any ADRs for
+   that area. Done when you know where to look.
 2. **Explore** with a subagent, following
    [SUBAGENT-STEERABILITY.md](../shared/SUBAGENT-STEERABILITY.md), including
    its completion and retry protocol. Have it walk the code and note
    friction: understanding one concept means bouncing between many small
    modules; an interface nearly as complex as its implementation; pure
    functions extracted for testability while the bugs hide in how they're
-   called; tightly coupled modules leaking across their seams; code that's
-   untested or hard to test through its interface. Apply the deletion test to
-   anything that looks shallow: deleting it should concentrate complexity,
-   not just move it. Done when you have a list of candidates.
+   called; the same policy, allowlist, or guard repeated across handlers,
+   branches, or layers so one rule change forces multi-site edits; sequential
+   stages coupled through implicit execution order or untyped shared context;
+   tightly coupled modules leaking across their seams; code that's untested or
+   hard to test through its interface. Apply the deletion test to anything
+   that looks shallow: deleting it should concentrate complexity, not just
+   move it. Done when you have a list of candidates.
 3. **Write the HTML report** to `<tmpdir>/architecture-review-<timestamp>.html`
    (`$TMPDIR`, falling back to `/tmp`, or `%TEMP%` on Windows), so nothing
    lands in the repo and each run gets a fresh file. Before drafting, read
