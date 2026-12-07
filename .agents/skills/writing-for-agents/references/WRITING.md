@@ -50,7 +50,13 @@ define it once when needed, then reuse it rather than its explanation.
 **Portability.** Name other skills in plain words and link to their files,
 rather than relying on slash-command syntax. Give explicit commands instead
 of harness-specific context injection. Judge the total required reading and
-tool work, rather than the length of `SKILL.md` alone.
+tool work, rather than the length of `SKILL.md` alone. Match specificity to
+the file's scope: in global skills and shared references, state the invariant
+and tell the agent to inspect each repo's own `Makefile`, task runner, or
+config instead of hardcoding target names, variables, keywords, or domain
+terms from the repo that inspired the rule. Keep repo-specific names in that
+repo's `AGENTS.md` or project-local skills, and label any illustrative example
+explicitly (`such as ...`).
 
 **Pointers and handoffs.** Link named files and sections to exact targets;
 name structures accurately and avoid “above” or “below” unless unique and

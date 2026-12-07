@@ -73,7 +73,10 @@ where they are checked.
 - **`docs/`:** References loaded on demand through pointers.
 - **Skills:** Extend one whose scope fits, or propose a skill for a distinct,
   repeated workflow, in the project's `.agents/skills/`.
-- **Cross-project rules:** Put them in the global source repo.
+- **Cross-project rules:** Put them in the global source repo. Before routing
+  a lesson there, strip out the originating repo's target names, scripts, and
+  domain terms: promote the transferable invariant or discovery step, and
+  leave project-specific names in the originating repo.
 
 ## Global source repo
 

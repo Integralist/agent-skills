@@ -7,6 +7,15 @@ Run `make check-skills` before any commit.
 Canonical domain terms and their relationships live in `GLOSSARY.md`. Consult
 it before introducing or reusing terminology.
 
+## Cross-Repo Generality
+
+Skills under `.agents/skills/` install globally across unrelated repositories.
+Do not hardcode an inspiring repo's Make target names, script names, variable
+names, or domain phrasing into global skills or shared references—instruct
+agents to inspect each repo's own targets and config instead, and label any
+illustrative example as an example (`such as ...`). Concrete starter target
+names belong only in explicit templates (for example, `*-TEMPLATE.md`).
+
 ## Model Configuration
 
 - Route Claude Code through the company Anthropic account; use Anthropic model
