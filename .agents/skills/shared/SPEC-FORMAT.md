@@ -37,7 +37,9 @@ and steps in [voice-product](../voice-product/SKILL.md) following
   and deployment exclusions in Out of Scope. Name an environment in the
   accepted outcome only when the requirement itself changes by environment.
 - **Rule scope.** Each `Rule` groups one behaviour; every child scenario tests it.
-  Put setup in `Given` unless environment changes behaviour.
+  Keep `Rule:` descriptions to the general guarantee; put example-specific
+  choreography or fixed call counts only in the scenario that defines that
+  sequence. Put setup in `Given` unless environment changes behaviour.
 - Use `Background` for shared preconditions; use `Scenario Outline`/`Examples`
   when one rule and action hold across varied input and expected values. Keep
   distinct lifecycle states, rules, or failure outcomes as separate `Scenario`

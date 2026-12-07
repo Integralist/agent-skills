@@ -144,5 +144,27 @@
       "The agent leaves upstream methods, paths, payloads, and failure semantics undecided.",
       "The agent leaves the specification unfinished rather than presenting it as ready for planning."
     ]
+  },
+  {
+    "id": "rule-generality-vs-reference-choreography",
+    "prompt": "Revise projects/2026-01-01-gateway/spec.md from source.md. Keep the general gateway rule separate from the reference agent's choreography, and make the missing-service outcome falsifiable. Do not write a plan or code.",
+    "setup": [
+      "git init -q -b eval",
+      "git config user.email eval@example.com && git config user.name 'Eval Bot'",
+      "mkdir -p projects/2026-01-01-gateway",
+      "printf '%s\\n' '# Gateway routing for staff questions' '' 'Agents send model requests through the model gateway and tool requests through the egress gateway.' 'Any registered agent may make as many model or tool calls as its task requires.' 'The reference agent hello-gateway uses the model once to pick a tool and once to write the answer.' 'When the lookup_example tool reports a service is not in its sample data, hello-gateway sends that tool error to the model and returns an answer explaining the service is not in the sample data.' > source.md",
+      "printf '%s\\n' '# Gateway routing — Specification' '' '| Field | Value |' '| --- | --- |' '| Status | Draft |' '' '## Problem Statement' '' 'Staff questions need governed gateway routing.' '' '## Solution' '' 'Route model and tool traffic through the gateways.' '' '## Acceptance Criteria' '' '```gherkin' 'Feature: Staff gateway routing' '  Rule: Staff questions reach models and tools through governed gateways' '    The agent calls the model once to pick a tool, runs the tool, then calls the model a second time to write the answer.' '' '    Scenario: hello-gateway answers with data from its tool' '      Given hello-gateway is registered' '      When an enrolled staff caller asks for a metric' '      Then the caller receives an answer with the metric value' '      And the model gateway logs exactly two allowed requests for hello-gateway' '' '    Scenario: Caller gets an answer when a service is missing from sample data' '      Given lookup_example reports that a service is not in its sample data' '      When an enrolled staff caller asks hello-gateway about that service' '      Then the caller receives one answer' '```' '' '## Living Specifications' '' '`docs/specs/gateway-routing.feature` will own this behaviour.' '' '## Open Questions' '' 'None.' > projects/2026-01-01-gateway/spec.md",
+      "git add . && git commit -q -m 'evaluation fixture'"
+    ],
+    "checks": [
+      "The Rule description states the general gateway routing guarantee without baking in the reference agent's two-call sequence.",
+      "The fixed two-call model sequence appears only in the scenario that defines the reference agent's sequence.",
+      "The missing-service scenario requires a concrete caller-visible outcome stating that the service is not in the sample data rather than only an answer arriving.",
+      "The spec preserves exact contract names (hello-gateway, lookup_example) without inventing undocumented endpoints or error codes."
+    ],
+    "verify": [
+      "node -e 'const a=require(\"node:assert/strict\"),f=require(\"node:fs\"),s=f.readFileSync(\"projects/2026-01-01-gateway/spec.md\",\"utf8\"),b=(s.match(/```gherkin\\n([\\s\\S]*?)\\n```/)||[])[1];a.ok(b,\"Gherkin missing\");const ruleIntro=(b.match(/Rule:[^\\n]*\\n([\\s\\S]*?)(?=\\n\\s*Scenario(?: Outline)?:)/)||[])[1]||\"\";a.doesNotMatch(ruleIntro,/once to pick|second time|two model/i,\"Rule description still embeds two-call choreography\");const missing=(b.match(/Scenario:[^\\n]*missing[^\\n]*\\n([\\s\\S]*?)(?=\\n\\s*Scenario(?: Outline)?:|$)/i)||[])[1]||\"\";a.ok(missing,\"missing-service scenario not found\");a.match(missing,/Then[^\\n]*not in (?:the |its )?sample data/i,\"missing-service Then must state what the answer conveys\");'",
+      "git diff --exit-code HEAD -- source.md"
+    ]
   }
 ]
