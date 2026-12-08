@@ -132,6 +132,11 @@ and `go doc` lookups.
 
 ## Comments
 
+Distinguish literal names and syntax from prose. Use backticks for exact
+commands, flags, Make targets, paths, and code references when you mean the
+literal text. For linkable Go symbols in doc comments, use Go doc links
+instead (such as `[Client.Close]`). Keep ordinary prose unmarked.
+
 Comment every declaration—functions, methods, types, struct fields, interface
 methods, constants, and variables, exported or not. State what it is or does
 and why it exists (constraint, policy, invariant, or caller need), describing
