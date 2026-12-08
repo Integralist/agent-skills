@@ -39,6 +39,10 @@
    [SKILL-MECHANICS.md](../../writing-for-agents/references/SKILL-MECHANICS.md):
    tighten wildcarded dual-purpose commands to strictly read-only subcommands
    or exact invocations, and keep mutating or remote-write commands out.
+   For skills that produce human-facing prose, audit newcomer clarity against
+   the writing guide's **Reader-facing output** rule: preserve existing
+   newcomer checks, or add one if missing (calling out any net byte or scope
+   increase for approval).
 4. **Verify after approval.** Check UTF-8 byte counts, confirm every relative
    link and anchor resolves, run affected repo tests/linters (`make check-rules`,
    contract tests, etc.), and report any unrun verification as a gap.

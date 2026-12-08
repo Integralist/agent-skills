@@ -22,6 +22,17 @@ duplicates, and facts cheaply discoverable from code, configuration, or
 observed model blind spots (such as newcomer system-role context). Keep small,
 stable facts inline when extracting them would only add a read.
 
+**Reader-facing output.** When a skill produces human-facing prose (docs, PRs,
+specs, plans, reviews, reports, decisions, or explanations), include newcomer
+clarity and a no-repo-memory check. When `shared/NEWCOMER-NARRATIVE.md` exists
+in the skill tree (as in
+[NEWCOMER-NARRATIVE.md](../../shared/NEWCOMER-NARRATIVE.md)), link it and
+scope out its `Problem`/`Solution` headings or 150-word target if the
+deliverable is not a change narrative; otherwise state the core checks inline
+(orient the system and users up front, link `GLOSSARY.md`/`CONTEXT.md` or
+gloss unfamiliar terms by role on first use, and match names across prose and
+diagrams). Skip this for mechanical, code-only, or agent-only skills.
+
 **Leave room to think.** Teach house deltas, not textbook basics or starter
 scripts that bury them. State invariants, risk scaling, and pass/fail checks
 instead of fixed turn scripts, stacked self-reviews, or unconditional subagent
