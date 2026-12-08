@@ -4,7 +4,7 @@ description: >-
   Open a GitHub pull request for the current branch. Use when the user asks to
   create, open, or write a PR.
 allowed-tools: Bash(git diff:*), Bash(git log:*), Bash(git status:*), Bash(git branch --show-current), Bash(git merge-base:*), Bash(gh pr view:*), Bash(mmdc:*)
-argument-hint: "[--draft] [--monitor-auto] [steering]"
+argument-hint: "[--draft] [--monitor-fix-and-push] [steering]"
 metadata:
   model-tier: moderate
 ---
@@ -12,9 +12,9 @@ metadata:
 Open a ready-for-review PR for the current branch unless the user passes
 `--draft` to this skill. Only that explicit flag permits a draft PR.
 This rule overrides any draft guidance in linked references. Title and body
-approval always stays interactive; pass `--monitor-auto` to forward `--auto`
-and `--annotations` to [pr-monitor](../pr-monitor/SKILL.md) if background
-monitoring finds issues.
+approval always stays interactive. Background monitoring includes check-run
+annotations. Pass `--monitor-fix-and-push` to authorize follow-up commits,
+pushes, and review updates if monitoring finds verified issues.
 
 1. **Check the branch.** On the default branch, ask whether to create a
    branch by reading and following [branch](../branch/SKILL.md) or stop. If an
@@ -55,10 +55,9 @@ monitoring finds issues.
    background subagents are unavailable). Have it read and follow
    [pr-monitor](../pr-monitor/SKILL.md) in read-only mode (watch CI and the
    post-CI bot window, then collect and triage any failures or feedback via
-   `steps 1–2` without editing files or writing to GitHub; include
-   `--annotations` when `--monitor-auto` was passed) for the new PR URL. When
+   `steps 1–2` without editing files or writing to GitHub) for the new PR URL. When
    it finishes:
    - If green and quiet, report the clean PR state.
-   - If issues arrive, show the verified findings—or, when `--monitor-auto`
-     was passed, run `pr-monitor` with `--pr=<url> --auto --annotations`
+   - If issues arrive, show the verified findings—or, when `--monitor-fix-and-push`
+     was passed, run `pr-monitor` with `--pr=<url> --fix-and-push`
      (honouring its hard stops if the checkout moved or is dirty).
