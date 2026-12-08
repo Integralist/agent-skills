@@ -27,7 +27,8 @@ lifecycles, reading and following
 [conventions-mermaid](../../conventions-mermaid/SKILL.md).
 Delete prose the diagram replaces. Use a table for many dimensions across
 many cases, such as environment matrices or permission grids. Use indented
-text for a chain or hierarchy too simple to diagram.
+text for a chain or hierarchy too simple to diagram. Use plain role labels in
+diagrams and match component names to the prose.
 
 ## 4. Decouple from volatile code
 
@@ -41,5 +42,32 @@ generic schema or contract.
 Prefer smaller, focused documents over cramming multiple topics onto one page.
 Splitting details into well-scoped files lowers cognitive load and reading time.
 Call out sections or subtopics that belong in their own document and link
-related files together. Define terms an outsider would not know, without
-explaining standard industry concepts at length.
+related files together.
+
+## 6. Newcomer clarity
+
+Write so someone new to the repo and its parent systems can follow the
+document without reading code or opening every link. Follow
+[NEWCOMER-NARRATIVE.md](../../shared/NEWCOMER-NARRATIVE.md#narrative-craft)
+for system orientation and term linking, skipping its `Problem`/`Solution`
+structure and 150-word target; narrow the background only when the user asks
+for a specialist-only reference.
+
+- **Orient up front:** Place the system, its role, and its users before diving
+  into details (linking the system's `GLOSSARY.md` or legacy `CONTEXT.md`
+  heading when one exists).
+- **Link or gloss once by role:** Link unfamiliar project terms to
+  `GLOSSARY.md` (or `CONTEXT.md`) on first use. When no entry exists, add a
+  short parenthetical gloss of its role here—expanding an acronym is not
+  enough—without explaining standard industry concepts at length.
+- **Stay self-contained and consistent:** Keep enough inline context for the
+  document to make sense without following links, and reuse exact names across
+  prose and diagrams.
+
+### Newcomer check
+
+Reread the finished document without repo memory before delivering it. Confirm
+the opening places the system and its users, unfamiliar terms and actors are
+linked or glossed by role on first use, diagram labels match the prose, and
+the target reader can grasp the document's purpose and behaviour without
+reading code or clicking every link. Revise and recheck if anything fails.

@@ -26,9 +26,11 @@ With neither flag, infer the mode from context and ask if it remains unclear.
 ## Improve an existing document
 
 1. Read the whole file; ask which file if none was given.
-2. Audit it against all five pillars, noting every passage that breaks one. If
+2. Audit it against all six pillars, noting every passage that breaks one. If
    it is already well written, say so and make only small fixes.
-3. Rewrite it, applying every fix, then deliver the full rewritten document.
+3. Rewrite it, applying every fix, then run the
+   [newcomer check](references/PILLARS.md#newcomer-check) before delivering
+   the full rewritten document.
 4. Summarize the changes by pillar and give extraction recommendations, or
    say none are needed.
 
@@ -40,9 +42,10 @@ completion and retry protocol.
 ## Write a new document
 
 Confirm the topic, audience, and purpose with the user. Draft the document
-with the five pillars applied from the start, then present the draft for
-review. If the scope covers distinct topics that would cram one page, propose
-splitting them into separate, cross-linked documents.
+with all six pillars applied from the start, run the
+[newcomer check](references/PILLARS.md#newcomer-check), then present the
+draft for review. If the scope covers distinct topics that would cram one
+page, propose splitting them into separate, cross-linked documents.
 
 ## Improve-mode output
 
