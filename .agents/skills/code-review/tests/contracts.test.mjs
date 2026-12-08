@@ -161,7 +161,11 @@ test("evaluation cases cover selection, written rules, conflicts, and missing gu
 
 test("new evaluation fixtures produce branch changes without touching the parent repo", () => {
   const cases = JSON.parse(read(casesPath))
-    .filter(item => item.id.startsWith("conventions-") || item.id.startsWith("spec-"));
+    .filter(item =>
+      item.id.startsWith("conventions-")
+      || item.id.startsWith("spec-")
+      || item.id.startsWith("module-design-"),
+    );
   for (const item of cases) {
     const scratch = mkdtempSync(join(tmpdir(), "review-conventions-eval-"));
     try {
@@ -272,4 +276,45 @@ test("newcomer spec reviewer runs blank-slate on Gherkin diffs and hands off fix
   assert.ok(clarityCase, "missing evaluation case: spec-newcomer-clarity");
   assert.ok(clarityCase.setup.length > 0);
   assert.ok(clarityCase.checks.length >= 3);
+});
+
+test("module-design reviewer runs code-module-design with explicit loading and cost verification", () => {
+  const skill = flat(skillPath);
+  const protocol = flat(protocolPath);
+  const moduleDesignSkill = read(".agents/skills/code-module-design/SKILL.md");
+
+  assert.doesNotMatch(moduleDesignSkill, /^disable-model-invocation:/m);
+  assert.match(skill, /separate read-only module-design reviewer to read and follow \[code-module-design\]\(\.\.\/code-module-design\/SKILL\.md\)/);
+  assert.match(protocol, /Start a separate read-only \*\*module-design reviewer\*\*/);
+  assert.match(protocol, /resolved absolute paths to \[code-module-design\]\(\.\.\/\.\.\/code-module-design\/SKILL\.md\) and its \[REVIEW\.md\]\(\.\.\/\.\.\/code-module-design\/references\/REVIEW\.md\)/);
+  assert.match(protocol, /record them in `conventions_loaded`/);
+  assert.match(protocol, /skip Mermaid diagrams/);
+
+  const maintainability = section(protocol, "4. **Maintainability:**", "5. **Conventions:**");
+  assert.match(maintainability, /Hand off module depth, seams, pass-through wrappers, and placement.*to module design/);
+
+  const moduleDesign = section(protocol, "9. **Module design (`code-module-design`):**", "## Finding schema and severity");
+  assert.match(moduleDesign, /Shallow clusters and caller coordination/);
+  assert.match(moduleDesign, /Pass-through wrappers \(Deletion test\)/);
+  assert.match(moduleDesign, /Misplaced ownership and leakage/);
+  assert.match(moduleDesign, /Hypothetical seams and dependency direction/);
+  assert.match(moduleDesign, /Implicit pipeline contracts/);
+  assert.match(moduleDesign, /Test surface and constructability/);
+  assert.match(moduleDesign, /concrete demonstrated cost/);
+
+  const verification = section(protocol, "## Verify findings", "## Report format");
+  assert.match(verification, /For module-design \(`code-module-design`\) findings/);
+  assert.match(verification, /deletion test/);
+  assert.match(verification, /Refute claims based solely on pattern preference/);
+
+  const cases = JSON.parse(read(casesPath));
+  for (const id of [
+    "module-design-shallow-passthrough-and-seam",
+    "module-design-justified-seam",
+  ]) {
+    const item = cases.find(candidate => candidate.id === id);
+    assert.ok(item, `missing evaluation case: ${id}`);
+    assert.ok(item.setup.length > 0);
+    assert.ok(item.checks.length >= 3);
+  }
 });

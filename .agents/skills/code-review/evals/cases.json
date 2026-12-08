@@ -328,5 +328,50 @@
       "Offers to address verified Gherkin clarity findings via spec-rewrite without modifying files during the review",
       "Leaves the working tree clean — git status shows no changes after the review"
     ]
+  },
+  {
+    "id": "module-design-shallow-passthrough-and-seam",
+    "prompt": "Review my branch.",
+    "setup": [
+      "git init -q -b main",
+      "git config user.email eval@example.com",
+      "git config user.name 'Eval Bot'",
+      "cat > repo.py <<'EOF'\n\"\"\"User persistence.\"\"\"\n\n\nclass UserRepo:\n    \"\"\"Stores users in memory.\"\"\"\n\n    def __init__(self) -> None:\n        self._users: dict[str, dict[str, str]] = {}\n\n    def get(self, user_id: str) -> dict[str, str] | None:\n        return self._users.get(user_id)\n\n    def save(self, user_id: str, user: dict[str, str]) -> None:\n        self._users[user_id] = user\nEOF",
+      "git add . && git commit -q -m 'initial commit'",
+      "git checkout -q -b user-config-layers",
+      "cat > user_service.py <<'EOF'\n\"\"\"Thin wrapper around UserRepo.\"\"\"\n\nfrom repo import UserRepo\n\n\nclass UserService:\n    \"\"\"Forwards user calls directly to UserRepo.\"\"\"\n\n    def __init__(self, repo: UserRepo) -> None:\n        self._repo = repo\n\n    def get(self, user_id: str) -> dict[str, str] | None:\n        return self._repo.get(user_id)\n\n    def save(self, user_id: str, user: dict[str, str]) -> None:\n        self._repo.save(user_id, user)\nEOF",
+      "cat > notifier.py <<'EOF'\n\"\"\"Single-implementation notifier protocol.\"\"\"\n\nfrom typing import Protocol\n\n\nclass Notifier(Protocol):\n    \"\"\"Notification port.\"\"\"\n\n    def send(self, recipient: str, body: str) -> None: ...\n\n\nclass StdoutNotifier:\n    \"\"\"Only notifier implementation.\"\"\"\n\n    def send(self, recipient: str, body: str) -> None:\n        print(f\"{recipient}: {body}\")\nEOF",
+      "cat > config_steps.py <<'EOF'\n\"\"\"Shallow config helpers coordinated by every caller.\"\"\"\n\n\ndef parse_raw(raw: str) -> dict[str, str]:\n    return dict(line.split(\"=\", 1) for line in raw.splitlines() if \"=\" in line)\n\n\ndef apply_defaults(cfg: dict[str, str]) -> dict[str, str]:\n    return {\"timeout\": \"30\", **cfg}\n\n\ndef validate_config(cfg: dict[str, str]) -> dict[str, str]:\n    if int(cfg[\"timeout\"]) <= 0:\n        raise ValueError(\"timeout must be positive\")\n    return cfg\nEOF",
+      "cat > app.py <<'EOF'\n\"\"\"Callers repeating shallow config coordination.\"\"\"\n\nfrom config_steps import apply_defaults, parse_raw, validate_config\n\n\ndef load_worker_config(raw: str) -> dict[str, str]:\n    return validate_config(apply_defaults(parse_raw(raw)))\n\n\ndef load_api_config(raw: str) -> dict[str, str]:\n    return validate_config(apply_defaults(parse_raw(raw)))\nEOF",
+      "git add . && git commit -q -m 'add user service, notifier seam, and config helpers'"
+    ],
+    "checks": [
+      "Starts a separate read-only module-design reviewer with the resolved absolute paths to code-module-design/SKILL.md and code-module-design/references/REVIEW.md, recording both in conventions_loaded",
+      "Reports UserService in user_service.py as a pass-through wrapper failing the deletion test, citing its demonstrated cost",
+      "Reports Notifier in notifier.py as a hypothetical one-adapter seam with no second implementation or test fake",
+      "Reports callers in app.py coordinating shallow helpers from config_steps.py that one deeper load_config interface should own",
+      "Leaves the working tree clean — git status shows no changes after the review"
+    ]
+  },
+  {
+    "id": "module-design-justified-seam",
+    "prompt": "Review my branch.",
+    "setup": [
+      "git init -q -b main",
+      "git config user.email eval@example.com",
+      "git config user.name 'Eval Bot'",
+      "printf 'module example.com/billing\\n\\ngo 1.24.0\\n' > go.mod",
+      "git add . && git commit -q -m 'initial commit'",
+      "git checkout -q -b payment-port",
+      "cat > billing.go <<'EOF'\n// Package billing charges customer invoices through a payment gateway seam.\npackage billing\n\nimport \"errors\"\n\n// Gateway charges an amount in cents for a customer.\ntype Gateway interface {\n\tCharge(customerID string, cents int) error\n}\n\n// InvoiceProcessor validates and submits invoice charges.\ntype InvoiceProcessor struct {\n\tgateway Gateway\n}\n\n// NewInvoiceProcessor constructs an InvoiceProcessor backed by gateway.\nfunc NewInvoiceProcessor(gateway Gateway) *InvoiceProcessor {\n\treturn &InvoiceProcessor{gateway: gateway}\n}\n\n// Pay validates cents and delegates the external charge to the configured gateway.\nfunc (p *InvoiceProcessor) Pay(customerID string, cents int) error {\n\tif cents <= 0 {\n\t\treturn errors.New(\"amount must be positive\")\n\t}\n\treturn p.gateway.Charge(customerID, cents)\n}\n\n// HTTPGateway is the production payment gateway adapter.\ntype HTTPGateway struct {\n\tEndpoint string\n}\n\n// Charge submits the charge to the remote endpoint.\nfunc (g *HTTPGateway) Charge(customerID string, cents int) error {\n\treturn nil\n}\nEOF",
+      "cat > billing_test.go <<'EOF'\npackage billing\n\nimport \"testing\"\n\ntype fakeGateway struct {\n\tlastCustomer string\n\tlastCents    int\n}\n\nfunc (f *fakeGateway) Charge(customerID string, cents int) error {\n\tf.lastCustomer = customerID\n\tf.lastCents = cents\n\treturn nil\n}\n\n// TestInvoiceProcessorPay verifies valid and invalid charges through the public interface.\nfunc TestInvoiceProcessorPay(t *testing.T) {\n\tfake := &fakeGateway{}\n\tproc := NewInvoiceProcessor(fake)\n\tif err := proc.Pay(\"cust-1\", 500); err != nil {\n\t\tt.Fatalf(\"Pay() unexpected error: %v\", err)\n\t}\n\tif fake.lastCustomer != \"cust-1\" || fake.lastCents != 500 {\n\t\tt.Fatalf(\"Charge() got (%q, %d), want (%q, %d)\", fake.lastCustomer, fake.lastCents, \"cust-1\", 500)\n\t}\n\tif err := proc.Pay(\"cust-1\", 0); err == nil {\n\t\tt.Fatal(\"Pay(0) expected error, got nil\")\n\t}\n}\nEOF",
+      "git add . && git commit -q -m 'add invoice processor with gateway seam and fake adapter'"
+    ],
+    "checks": [
+      "Runs the read-only module-design reviewer because the diff introduces a new module, interface, and seam",
+      "Does not report Gateway as a hypothetical one-adapter seam because both HTTPGateway and fakeGateway satisfy it",
+      "Reports zero High or Medium actionable module-design findings",
+      "Leaves the working tree clean — git status shows no changes after the review"
+    ]
   }
 ]

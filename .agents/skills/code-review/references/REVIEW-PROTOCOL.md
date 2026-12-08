@@ -76,6 +76,21 @@ spawning nested subagents, skip PR-comment offers and spec/CI checks owned by
 other reviewers, and return its verdict, traced failure path(s), unknowns, and
 `COMPLETE`/`INCOMPLETE` status.
 
+Start a separate read-only **module-design reviewer** whenever the diff adds or
+reshapes modules, interfaces, seams, wrappers/adapters, cross-module flows, or
+tests exercising module seams. Skip it for pure documentation, comment-only,
+formatting-only, config-only, or trivial single-function changes that do not
+alter interfaces or placement, and note why in the report. Give it `DIFF_PATH`,
+`CONTEXT_PATH`, the changed-file list, and the resolved absolute paths to
+[code-module-design](../../code-module-design/SKILL.md) and its
+[REVIEW.md](../../code-module-design/references/REVIEW.md); require it to read
+both before auditing and record them in `conventions_loaded`. Instruct it to
+stay read-only, avoid spawning nested subagents, skip Mermaid diagrams and
+standalone architecture-map prose (focusing on section 3's ownership and seam
+checks), inspect callers, neighbours, and reachable owned companion packages
+read-only as needed, and return findings in the standard finding schema plus
+`COMPLETE`/`INCOMPLETE` status.
+
 Start a separate read-only **newcomer spec reviewer** whenever the diff adds or
 modifies `.feature` files or `## Acceptance Criteria` Gherkin blocks. Give it a
 **blank-slate briefing**: pass *only* the changed `.feature` files or Gherkin
@@ -138,21 +153,20 @@ assigned lenses. A defect belongs to the profile whose question it answers.
    changed. Hand off documented error-handling style to conventions and
    unwritten precedent to maintainability.
 4. **Maintainability:** What does this cost the next person changing it? Own
-   module depth and seams
-   ([code-module-design](../../code-module-design/SKILL.md)), readability,
-   interface ergonomics, stale docs/comments, and unwritten precedent. Flag
-   structural smells only when they carry a demonstrated cost in the diff:
-   change amplification or poor locality (*Shotgun Surgery*, *Divergent Change*,
-   *Repeated Switches*), leaked ownership or coupling (*Feature Envy*, *Insider
-   Trading*, *Message Chains*, *Middle Man* pass-throughs, *Speculative
-   Generality* with a one-adapter seam), fragile interfaces or state
-   (*Mysterious Name*, *Data Clumps*, *Primitive Obsession*, *Long Parameter
-   List*, *Flag Argument*, *Temporary Field*, *Mutable/Global Data*), or tests
-   that pin internal helpers instead of the module interface. For an unwritten
-   consistency finding, read and follow [precedent](../../precedent/SKILL.md)
-   and cite at least two peer `file:line` locations; one peer is a
-   coincidence. Hand off documented requirements to conventions and whether
-   errors are handled to reliability.
+   readability, interface ergonomics, stale docs/comments, and unwritten
+   precedent. Flag structural smells only when they carry a demonstrated cost
+   in the diff: change amplification or poor locality (*Shotgun Surgery*,
+   *Divergent Change*, *Repeated Switches*), leaked ownership or coupling
+   (*Feature Envy*, *Insider Trading*, *Message Chains*), or fragile interfaces
+   or state (*Mysterious Name*, *Data Clumps*, *Primitive Obsession*, *Long
+   Parameter List*, *Flag Argument*, *Temporary Field*, *Mutable/Global Data*).
+   For an unwritten consistency finding, read and follow
+   [precedent](../../precedent/SKILL.md) and cite at least two peer `file:line`
+   locations; one peer is a coincidence. Hand off module depth, seams,
+   pass-through wrappers, and placement
+   ([code-module-design](../../code-module-design/SKILL.md)) to module design,
+   documented requirements to conventions, and whether errors are handled to
+   reliability.
 5. **Conventions:** Does the code follow explicit applicable rules? Own
    documented naming, structure, idioms, error-handling style, comments,
    formatting, and test layout. Read selected skills and applicable references
@@ -205,6 +219,40 @@ adherence review and say so once.
    equally clear synonyms). Hand off contract accuracy and missing living-spec
    updates to spec and plan adherence, and step-wiring mechanics to
    conventions.
+9. **Module design (`code-module-design`):** Do the changed modules,
+   interfaces, and seams earn their keep? Read
+   [code-module-design](../../code-module-design/SKILL.md) and its
+   [REVIEW.md](../../code-module-design/references/REVIEW.md) before auditing.
+   Trace callers, neighbouring modules, and any reachable owned companion
+   packages read-only (record unreachable owned sides under `unknowns`). Check:
+   - **Shallow clusters and caller coordination:** callers orchestrating
+     several shallow modules that one deeper module could own behind a smaller
+     interface.
+   - **Pass-through wrappers (Deletion test):** modules or wrappers whose
+     deletion removes complexity rather than pushing it onto callers.
+   - **Misplaced ownership and leakage:** logic sitting in a caller, shared
+     utility, or unrelated package instead of the concept it changes; callers
+     handling ordinary cases, defaults, or format/policy details that the
+     owning module should encapsulate; feature-specific exceptions or flags
+     piled onto an interface where a coherent abstraction fits.
+   - **Hypothetical seams and dependency direction:** seams or adapters with
+     only one implementation and no real variation (production vs. test counts
+     as two); dependencies crossing a seam in the wrong direction; caller
+     workarounds where an owned companion package should change instead.
+   - **Implicit pipeline contracts:** sequential stages (middleware, pipelines,
+     hooks) relying on implicit execution order or untyped shared context
+     instead of an explicit interface.
+   - **Test surface and constructability:** tests pinning internal helpers
+     instead of exercising the module interface, or modules creating hidden
+     dependencies or mutating shared state instead of accepting dependencies
+     and returning results.
+
+   Every finding must name its concrete demonstrated cost in the diff (such as
+   duplicated responsibility, caller coordination, leaked implementation,
+   change amplification, or fragile test coupling) and the smallest coherent
+   fix; never flag a layout solely because it differs from a preferred pattern.
+   Hand off unwritten consistency claims to maintainability (requiring two
+   peers) and documented language rules to conventions.
 
 ## Finding schema and severity
 
@@ -282,6 +330,15 @@ Tell it to refute the claim:
   misquoted, overridden, or purely stylistic preference (phrasing taste that
   neither violates a written rule nor hurts newcomer comprehension); explicit
   rules need no peer examples.
+- For module-design (`code-module-design`) findings, inspect the cited module,
+  its callers, and neighbouring modules (or owned companion package, if
+  reachable) at the reviewed revision. Confirm a concrete demonstrated cost in
+  the diff—such as a pass-through failing the deletion test, caller
+  coordination across shallow modules, leaked implementation or ordinary-case
+  handling, an unmotivated one-adapter seam, implicit stage ordering, or tests
+  pinning internal helpers. Refute claims based solely on pattern preference,
+  abstract layering aesthetics, or a seam justified by a second adapter or
+  caller the reviewer missed.
 - Keep the worktree untouched: run Python as `python3 -B`, put scratch files in
   a temp directory, and confirm `git status` is unchanged.
 
