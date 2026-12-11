@@ -35,4 +35,4 @@ timeouts / expiry / idempotency windows, or concurrent / out-of-order actors.
    (collapsed without merging states that break different rules, marking
    failing states red and states that can reach them amber) and read and
    follow [conventions-mermaid](../conventions-mermaid/SKILL.md) to validate
-   it.
+   and show it.

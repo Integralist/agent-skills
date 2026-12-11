@@ -83,7 +83,8 @@ visually than in bullets, include one small inline visual inside **Key points**
 - **Visual explanation (chat only, not share-outs):** When a multi-actor flow,
   structure, diff, or dense comparison is clearer visually—or the user asks to
   see it—read and follow [show-me](../show-me/SKILL.md) to pick the smallest
-  view. Keep Mermaid diagrams inside a fenced `text` block (at most six nodes)
-  by default. Respect the no-files guardrail: only generate and open a
+  view. Show Mermaid diagrams (at most six nodes) as
+  [conventions-mermaid](../conventions-mermaid/SKILL.md#show-in-chat)
+  describes. Respect the no-files guardrail: only generate and open a
   `show-me` HTML file when the user explicitly asks for one (or offer it as a
   follow-up when the topic is too dense for a small inline view).

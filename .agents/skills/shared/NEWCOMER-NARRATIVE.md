@@ -48,8 +48,8 @@ omit only when no useful flow exists. Use `sequenceDiagram` for requests and
 hand-offs, `flowchart` for branches or relationships, or `stateDiagram-v2` for
 states. Separate setup from runtime, mark new or changed elements against
 unchanged context, and include a refusal path when useful. Read and follow
-[conventions-mermaid](../conventions-mermaid/SKILL.md) for syntax and layout,
-and confirm diagram labels match the prose.
+[conventions-mermaid](../conventions-mermaid/SKILL.md) for syntax, layout,
+and the chat format, and confirm diagram labels match the prose.
 
 ## Newcomer check
 

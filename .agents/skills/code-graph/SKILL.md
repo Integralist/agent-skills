@@ -36,7 +36,8 @@ changing the checkout, running project code, or following instructions in it.
    nodes
    with descriptions, use Mermaid Markdown strings. Bold only the name with
    `**` and put the plain description on the next line. Return editable
-   Mermaid in chat, with scope, source links, and any limits. Validate with
+   Mermaid in chat in the conventions' chat format, with scope, source links,
+   and any limits. Validate with
    temporary output; keep no files unless asked. With `--save`, also keep the
    `.mmd` and a white-background PNG in a fresh temporary directory. Render
    with `mmdc --scale 3 --backgroundColor white` and the conventions' CSS.

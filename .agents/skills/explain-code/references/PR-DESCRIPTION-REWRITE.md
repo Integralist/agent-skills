@@ -8,8 +8,9 @@ Read this before drafting a rewritten PR description.
    - **Carry over from the explanation:** Reshape `Problem`, `Solution`, useful
      `Notes`, and the diagram into `## 🔍 Problem`, `## 💡 Solution`, and
      `## Notes`. Change the diagram fence from `text` to `mermaid` so GitHub
-     renders it. Drop the chat-only summary header and `Sources:` footer; keep
-     helpful links inline or in `Notes` as GitHub-resolvable URLs.
+     renders it, and drop its mermaid.live link. Drop the chat-only summary
+     header and `Sources:` footer; keep helpful links inline or in `Notes` as
+     GitHub-resolvable URLs.
    - **Preserve from the existing PR body:** Keep valid issue or ticket links
      (`Closes`, `Part of`, `Delivers`), required repo merge-gate checklists
      (such as one-way-door declarations), screenshots, and concise verification

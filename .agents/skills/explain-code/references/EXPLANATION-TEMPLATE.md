@@ -22,6 +22,7 @@ material limit, with implemented work apart from future plans.>
 <Valid Mermaid source starting with sequenceDiagram, flowchart, or
 stateDiagram-v2; never ASCII art.>
 ```
+[Open in mermaid.live](<url>)
 
 ## Notes
 

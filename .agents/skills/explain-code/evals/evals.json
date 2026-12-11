@@ -7,7 +7,7 @@
       "expected_output": "A concise takeaway, Problem, Solution, and one small visual explain the repo's place in pickup booking, the one-time retry of a temporary 503 response, and reduced manual retries. Sources support the explanation. The answer preserves the one-retry limit and does not claim background booking is implemented or offer a PR comment for this local branch.",
       "files": ["evals/fixture.md"],
       "assertions": [
-        "Uses Problem and Solution headings and a fenced text block containing valid Mermaid source (starting with sequenceDiagram, flowchart, or stateDiagram-v2, never ASCII arrow art) with plain-language labels.",
+        "Uses Problem and Solution headings and a fenced text block containing valid Mermaid source (starting with sequenceDiagram, flowchart, or stateDiagram-v2, never ASCII arrow art) with plain-language labels, followed by an [Open in mermaid.live] link line.",
         "Explains how warehouse staff, the dashboard, the booking API, and Courier Slots connect.",
         "Explains why a one-time retry helps while preserving the 503-only limit.",
         "Keeps future background booking separate from implemented behaviour and cites sources.",
@@ -47,7 +47,7 @@
       "files": ["evals/fixture.md"],
       "assertions": [
         "The prose names the harness input, the mocked Courier Slots responses of 503 then 200, and the assertion on the booking API's final returned status of 200.",
-        "The diagram is valid Mermaid source (preferably sequenceDiagram, never ASCII arrow art) inside a fenced text block; it identifies the harness, booking API, and mocked Courier Slots, shows the retry, and explicitly marks the harness checking the final response for status 200.",
+        "The diagram is valid Mermaid source (preferably sequenceDiagram, never ASCII arrow art) inside a fenced text block followed by an [Open in mermaid.live] link line; it identifies the harness, booking API, and mocked Courier Slots, shows the retry, and explicitly marks the harness checking the final response for status 200.",
         "Describes intended test behaviour without claiming a passing run or requests to the real Courier Slots service."
       ]
     }

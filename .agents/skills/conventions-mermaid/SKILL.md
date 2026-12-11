@@ -2,8 +2,8 @@
 name: conventions-mermaid
 description: >-
   MANDATORY for any work on Mermaid files (*.mmd, *.mermaid) or Mermaid
-  diagram blocks in Markdown. Load this before creating, editing, or
-  validating Mermaid diagrams.
+  diagram blocks in Markdown or chat. Load this before creating, editing,
+  showing, or validating Mermaid diagrams.
 metadata:
   model-tier: trivial
 ---
@@ -65,6 +65,31 @@ A syntax error exits non-zero and names the line. Read the PNG and check that
 text is legible, nothing is clipped, and the diagram is not a thin strip. If
 `mmdc` is missing, install it with
 `npm install -g @mermaid-js/mermaid-cli`.
+
+## Show in chat
+
+Some terminals render `mermaid` fences, which hides the source. In chat, put
+the source in a `text` fence so it stays copyable, and put one link line
+directly under the fence:
+
+````md
+```text
+flowchart TD
+    A[Request] --> B[Response]
+```
+[Open in mermaid.live](https://mermaid.live/edit#pako:...)
+````
+
+Build the URL with
+[mermaid_live_url.py](../conventions-mermaid/scripts/mermaid_live_url.py),
+resolved to an absolute path; it needs only Python 3:
+
+```bash
+python3 "$script" < "/tmp/diagram-${id}.mmd"
+```
+
+Check a link with `python3 "$script" --decode '<url>'`, which prints the
+source back. Files meant for GitHub or HTML keep `mermaid` fences and no link.
 
 ## Saving an image
 

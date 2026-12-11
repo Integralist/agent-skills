@@ -59,9 +59,10 @@ src/
 └── transport/      # sends API requests
 ```
 
-**Mermaid** for component interaction, control flow, or data flow:
+**Mermaid** for component interaction, control flow, or data flow. Show it as
+[conventions-mermaid](../conventions-mermaid/SKILL.md#show-in-chat) describes:
 
-```mermaid
+```text
 sequenceDiagram
     participant User
     participant UI
@@ -70,6 +71,7 @@ sequenceDiagram
     UI->>Daemon: send expanded prompt
     Daemon-->>UI: stream result
 ```
+[Open in mermaid.live](https://mermaid.live/edit#pako:...)
 
 **Diff** when the point is what changes and the surrounding shape already
 exists. Choose a component tree, file tree, call tree, or control flow to

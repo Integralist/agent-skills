@@ -6,7 +6,8 @@ change code only when the user asks.
 
 Use the vocabulary and principles in [SKILL.md](../SKILL.md), the project's
 domain terms from `GLOSSARY.md`, and
-[conventions-mermaid](../../conventions-mermaid/SKILL.md) for every diagram.
+[conventions-mermaid](../../conventions-mermaid/SKILL.md) for every diagram,
+including its chat format.
 
 ## 1. Scope
 

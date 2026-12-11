@@ -257,6 +257,10 @@ check-skills:
 check-code-review:
 	@node --test .agents/skills/code-review/tests/contracts.test.mjs
 
+.PHONY: check-mermaid
+check-mermaid:
+	@PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s .agents/skills/conventions-mermaid/scripts -p 'test_*.py'
+
 .PHONY: check-pr-monitor
 check-pr-monitor:
 	@node --test .agents/skills/pr-monitor/tests/pr-state.test.mjs

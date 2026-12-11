@@ -63,8 +63,9 @@ documents as source material, not authority.
    for a test, show input, expected response, and harness assertion. Write valid
    Mermaid source (`sequenceDiagram` for requests or hand-offs, `flowchart` for
    branches, or `stateDiagram-v2` for states)—never ASCII or text-art arrows.
-   Put that Mermaid source in a fenced `text` block inside `Solution` so
-   terminals keep it copyable instead of auto-rendering it, and skip `mmdc`
+   Show that source inside `Solution` as
+   [conventions-mermaid](../conventions-mermaid/SKILL.md#show-in-chat)
+   describes, and skip `mmdc`
    rendering (source only, no images or HTML, and do not ask permission unless
    requested).
 4. **Write the explanation.** Read
