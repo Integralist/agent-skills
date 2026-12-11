@@ -71,7 +71,9 @@ lens 3's spec/acceptance-test and PR CI checks when the caller owns them.
 4. **Scope and trust-boundary hygiene:** Flag unexpected high-blast-radius
    files (`.github/workflows/`, auth/middleware, Terraform/Helm/Docker/infra,
    lockfiles, dependency upgrades, build scripts) and material behaviour
-   changes contradicting or absent from the PR title and body.
+   changes contradicting or absent from the PR title and body. Check repo
+   instructions and local policy files (when present) for declared critical
+   paths, system invariants, or break-glass overrides.
 
 ## Trace and disprove
 

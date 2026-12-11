@@ -306,6 +306,13 @@ coverage gap.
 Suggestions should be the smallest viable correction. Include alternatives
 only when they expose a real trade-off.
 
+**Signal over noise.** Report each recurring pattern once at a representative
+location (listing the remaining sites in `why` or `suggestion`) instead of
+emitting duplicate findings per instance. Leave pre-existing issues in
+unchanged code out of `findings` unless the diff binds or widens them, and
+focus follow-up passes on new changes rather than reopening resolved threads
+without new evidence.
+
 **Conflicting sources.** PR body, project spec, living spec, docs, and code all
 state intent. When two disagree, report the contradiction with both sources.
 A demonstrated contradiction is a finding whose correction names both options

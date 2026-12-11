@@ -72,5 +72,7 @@ would test the previous edit.
 ## Growing the suite
 
 A failure caught by hand becomes a case; that is useful growth. Change a check
-only when intended behaviour changed. Keep a known, accepted trade-off as a
-documented `fail`; do not chase a green board by deleting the signal.
+only when intended behaviour changed. Prefer cases grounded in real merge or
+production outcomes—reverts, incidents, fix-forwards, and escaped bugs—over
+subjective style preferences. Keep a known, accepted trade-off as a documented
+`fail`; do not chase a green board by deleting the signal.
