@@ -48,8 +48,11 @@
   "enabledModels": [
     "pi-auto-model/auto",
     "amazon-bedrock/global.anthropic.claude-haiku-5-5",
-    "amazon-bedrock/global.anthropic.claude-sonnet-5-5",
     "amazon-bedrock/global.anthropic.claude-opus-5-5",
+    "amazon-bedrock/global.anthropic.claude-sonnet-5-5",
+    "github-copilot/claude-haiku-5.5",
+    "github-copilot/claude-opus-5.5",
+    "github-copilot/claude-sonnet-5.5",
     "github-copilot/gpt-6-luna",
     "github-copilot/gpt-6.2-astra",
     "github-copilot/gpt-6.2-sol",
