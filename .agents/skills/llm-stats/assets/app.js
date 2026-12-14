@@ -452,6 +452,7 @@
       if (!grouped.has(key)) grouped.set(key, []);
       grouped.get(key).push(model);
     }
+    const legendEntries = [];
     let familyIndex = 0;
     for (const [key, family] of grouped) {
       family.sort((a, b) => effortOrder.indexOf(a.effort) - effortOrder.indexOf(b.effort)
@@ -540,8 +541,10 @@
           pin(anchor.model.slug, { multi: true, series: key });
         }
       });
-      $("legend").append(legend);
+      legendEntries.push({ name, button: legend });
     }
+    legendEntries.sort((a, b) => a.name.localeCompare(b.name));
+    $("legend").append(...legendEntries.map(entry => entry.button));
     if (state.pareto) {
       // Best metric first; at equal metric, keep only the highest score.
       const ordered = [...points.values()].sort((a, b) =>

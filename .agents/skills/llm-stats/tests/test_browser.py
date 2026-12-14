@@ -283,7 +283,14 @@ def test_family_names_stay_in_legend_not_plot(page: Page, report_file: Path) -> 
           document.querySelector("#chart")) & Node.DOCUMENT_POSITION_FOLLOWING)"""
     )
     assert legend_precedes_plot
-    expect(page.locator("#legend button")).to_have_count(4)
+    expect(page.locator("#legend button")).to_have_text(
+        [
+            "Claude Opus [DEMO]",
+            "Claude Sonnet [DEMO]",
+            "Gemini Pro [DEMO]",
+            "GPT [DEMO]",
+        ]
+    )
     node(page, "demo-claude-opus-high").hover()
     expect(page.locator("#legend button.is-dim")).to_have_count(3)
 
@@ -439,7 +446,7 @@ def test_gemini_families_use_ten_colours_then_shades(page: Page, mode: str) -> N
         swatches = page.locator("#legend .legend-swatch").evaluate_all(
             "swatches => swatches.map(swatch => getComputedStyle(swatch).backgroundColor)"
         )
-        assert swatches == [color for color, _ in styles] + [argon_colour]
+        assert sorted(swatches) == sorted([*colours, argon_colour])
     finally:
         path.unlink(missing_ok=True)
 
