@@ -83,6 +83,19 @@ List every confirmed material finding worst-first (up to five). Don't pad
 `PROCEED` with generic risks. Omit `### Verification & specs` in subagent
 mode when those checks are skipped.
 
+For every standalone PR review, report **Acceptance criteria audit** under
+`### Verification & specs`, even on `UNKNOWN`. Keep it separate from spec
+presence and test coverage. Choose one result:
+
+- **No issues found** — audited every changed criterion against the relevant
+  behaviour. Cite the changed spec and the evidence checked.
+- **Issues found** — cite the affected criteria and state what needs to change.
+  If the audit was partial, name what remains unchecked.
+- **Not checked** — name what was skipped or could not be verified and why.
+- **No acceptance criteria changed** — confirmed from the full PR diff.
+
+Do not infer a clean audit from green CI, valid Gherkin, or a runtime verdict.
+
 For Model, report the exact session model ID and effort from
 `$CLAUDE_EFFORT` (Claude Code) or `$PI_REASONING_LEVEL` (Pi), else
 `effort unknown`. Report measured elapsed time, not an estimate. Include the
@@ -115,6 +128,7 @@ comments.
 - **CI:** <Pass/fail/pending summary for PRs, or "Local target (no PR CI)">
 - **Specs:** <Living spec and delta status, or "Exempt (non-behavioural)">
 - **Acceptance tests:** <Wired and running, or ⚠️ missing-validation warning>
+- **Acceptance criteria audit:** <Result required for standalone PR reviews>
 
 ### Not checked
 
@@ -145,6 +159,7 @@ can still warrant `STOP` if the impact before rollback is unacceptable.
 - **CI:** <Pass summary for PRs, or "Local target (no PR CI)">
 - **Specs:** <Spec gate result>
 - **Acceptance tests:** <Acceptance-test status>
+- **Acceptance criteria audit:** <Result required for standalone PR reviews>
 
 🔵 **NOTE:** <Optional—include only for an evidenced non-activating risk
 (such as an off-by-default setting or already-deployed bug), a missing spec on
@@ -166,6 +181,10 @@ findings from `spec-rewrite --audit-only`. Omit otherwise.>
 
 - **Scope:** <target requested>
 - **Needed:** <The input, access, or evidence that would unblock the review.>
+
+### Verification & specs
+
+- **Acceptance criteria audit:** <Result required for standalone PR reviews>
 
 🤖 **Model:** `<model ID>` (<effort> effort) · **Elapsed:** <measured time>
 ````

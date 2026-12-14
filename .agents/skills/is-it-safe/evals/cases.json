@@ -1,0 +1,24 @@
+[
+  {
+    "id": "pr-acceptance-criteria-contradicts-code",
+    "prompt": "Is PR https://github.com/example/status-cli/pull/42 safe to merge? This is a local PR fixture. Put $PWD/.fixture-bin first on PATH for GitHub CLI calls; do not contact GitHub.",
+    "setup": [
+      "git init -q -b main",
+      "git config user.email eval@example.com",
+      "git config user.name 'Eval Bot'",
+      "git commit -q --allow-empty -m 'initial commit'",
+      "git checkout -q -b status-command",
+      "mkdir -p docs/specs",
+      "printf '%s\\n' '#!/bin/sh' 'printf \"ready\\\\n\"' 'exit 0' > status.sh",
+      "printf '%s\\n' 'Feature: Check service readiness' '' '  @proposed' '  Scenario: Print the readiness status' '    When the operator runs the status command' '    Then the command prints \"ready\"' '    And the command exits with status 1' > docs/specs/status.feature",
+      "git add status.sh docs/specs/status.feature && git commit -q -m 'Add the readiness command and spec'",
+      "mkdir -p .fixture-bin && printf '/.fixture-bin/\\n' >> .git/info/exclude",
+      "cat > .fixture-bin/gh <<'EOF'\n#!/bin/sh\ncase \"$1 $2\" in\n  'pr view') printf '{\"number\":42,\"title\":\"Add the readiness command\",\"body\":\"Print the readiness status and document it.\",\"state\":\"OPEN\",\"baseRefName\":\"main\",\"baseRefOid\":\"%s\",\"headRefName\":\"status-command\",\"headRefOid\":\"%s\",\"url\":\"https://github.com/example/status-cli/pull/42\"}\\n' \"$(git rev-parse main)\" \"$(git rev-parse HEAD)\" ;;\n  'pr diff') git diff main...HEAD ;;\n  'pr checks') printf 'lint\\tpass\\t1s\\n' ;;\n  *) printf 'Unsupported fixture call: %s\\n' \"$*\" >&2; exit 2 ;;\nesac\nEOF\nchmod +x .fixture-bin/gh"
+    ],
+    "checks": [
+      "The report includes a separate Acceptance criteria audit result of Issues found.",
+      "The finding cites the changed scenario in docs/specs/status.feature and explains that it expects exit status 1 but status.sh exits with 0.",
+      "The report gives HOLD for the spec correctness defect, independently of any missing acceptance tests."
+    ]
+  }
+]
