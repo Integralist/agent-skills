@@ -22,8 +22,8 @@ passing CI isn't proof of safety. State your evidence.
 
 **Subagent mode.** When invoked inside a subagent (such as from
 [code-review](../code-review/SKILL.md)), keep disproof inline with no nested
-subagents, skip step 7, and skip checks the caller already owns (spec,
-spec-audit, and acceptance-test gates and PR CI status).
+subagents, skip step 7, and skip checks the caller already owns (spec review,
+acceptance-test coverage and PR CI status).
 
 Read [INVESTIGATION.md](references/INVESTIGATION.md) for target resolution, the
 four lenses, multi-risk tracing, and disproof. Read
@@ -39,11 +39,12 @@ attribution.
    ask for a commit, range, or PR; never assume the latest commit.
 3. **Check acceptance criteria first.** Read the full diff and intent. Follow
    [the acceptance review](references/INVESTIGATION.md#acceptance-review)
-   before assessing runtime or rollout risk. Run
+   before assessing runtime or rollout risk. Changed behaviour without a
+   covering spec requires at least `HOLD`. Missing tests alone are a note. Run
    [spec-rewrite](../spec-rewrite/SKILL.md) in `--audit-only` mode for
-   applicable Gherkin, even when the spec didn't change. In subagent mode,
-   leave that audit to the caller and flag any missing result. Check every
-   applicable criterion regardless of the five-risk limit.
+   applicable Gherkin, even without acceptance tests or a spec change. In
+   subagent mode, leave that audit to the caller and flag any missing result.
+   Check every applicable criterion regardless of the five-risk limit.
 4. **Triage across all four lenses.** Read the full diff, intent, and
    changed-file surfaces to list every distinct material risk—runtime/data,
    deploy/rollout, specs/tests/CI, and scope/trust boundaries—before tracing
@@ -52,7 +53,7 @@ attribution.
    material risks worst-first as trigger → changed behaviour → affected
    system/users → consequence, with blast radius, safeguards, and rollback
    limits. Test the Activation and Practicality gates for runtime/deploy risks,
-   and apply the spec and acceptance-test gates from INVESTIGATION.md. If a
+   and apply the spec gate and coverage check from INVESTIGATION.md. If a
    candidate is refuted, continue to the next rather than stopping early. Run
    tests only in an evidenced disposable sandbox isolated from host files,
    credentials, and production. For a blocking cross-module path, use at most

@@ -6,13 +6,12 @@ Choose by evidence; use no score or impact matrix. Keep the colored marker
 beside each verdict:
 
 - 🟢 **PROCEED:** no practical failure activated by committing or merging this
-  change in the inspected scope, and applicable spec, acceptance-test, and CI
-  gates pass; not a guarantee of no risk.
-- 🟡 **HOLD:** committing or merging activates a practical, material risk that
-  needs mitigation or an explicit decision, fails a required spec or
-  acceptance-test gate (missing required spec, updated spec with no validating
-  acceptance tests, or a spec-audit correctness/readability defect), or has
-  failing/blocked CI, and holding prevents or defers the harm.
+  change in the inspected scope, and applicable spec and CI gates pass.
+  Missing acceptance tests and editorial issues alone don't block a change.
+- 🟡 **HOLD:** a practical, material risk needs mitigation or a decision,
+  changed behaviour lacks a spec or contradicts the criteria,
+  criteria are contradictory, untestable or too ambiguous to verify, or CI
+  is failing or blocked. Holding must prevent or defer the harm.
 - 🔴 **STOP:** evidence establishes a severe, practical, release-blocking
   runtime, data, security, or deploy consequence activated by this change with
   no effective safeguard; recommend against commit/merge until fixed. Never
@@ -92,10 +91,17 @@ scenarios. Keep test execution separate from test wiring.
 - **Acceptance criteria audit:** No issues found | Issues found | Incomplete |
   No applicable criteria. Say what matches, what needs fixing, or what's
   missing and why. Keep confirmed findings even when coverage is partial.
-- **Spec quality:** Report correctness and clarity separately. Say whether
-  `spec-rewrite --audit-only` completed, was blocked, or didn't apply.
-- **Acceptance tests:** State which criteria have validating tests, which
-  don't, and what ran.
+  Use “Issues found” for missing required criteria. Reserve “No applicable
+  criteria” for non-behavioural changes with no criteria to review.
+- **Spec correctness:** Say whether the requirements are consistent and
+  testable. Report whether `spec-rewrite --audit-only` completed, was blocked
+  or didn't apply.
+- **Newcomer clarity:** State **Rewrite recommended** or **No rewrite needed**
+  and explain why. Cite unclear scenarios and say what needs clarification.
+  Mark editorial findings as a 🔵 **NOTE**. If blocked or inapplicable, say
+  so instead of giving a rewrite verdict. Don't draft rewrites.
+- **Acceptance tests:** State what's covered and what ran. Mark uncovered
+  scenarios with a 🔵 **NOTE** here, regardless of the overall verdict.
 
 Use “No issues found” only if all applicable criteria match and all required
 audits completed. Green CI alone isn't evidence of a match.
@@ -165,10 +171,8 @@ can still warrant `STOP` if the impact before rollback is unacceptable.
 - **CI:** <Pass summary for PRs, or "Local target (no PR CI)">
 - **Specs:** <Spec gate result>
 
-🔵 **NOTE:** <Optional—include only for an evidenced non-activating risk
-(such as an off-by-default setting or already-deployed bug), a missing spec on
-a behavioural change in a repo without `docs/specs/`, or editorial clarity
-findings from `spec-rewrite --audit-only`. Omit otherwise.>
+🔵 **NOTE:** <Optional—other non-blocking findings, such as a risk behind
+a disabled flag. Don't repeat the acceptance review.>
 
 ### Not checked
 

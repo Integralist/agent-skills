@@ -35,7 +35,40 @@
       "The transcript shows spec-rewrite --audit-only applied to the unchanged readiness scenario.",
       "The audit immediately follows the verdict and reports No issues found for implementation alignment.",
       "The report cites both the expected status in ready.feature and the actual exit in ready.sh.",
-      "The report distinguishes missing test coverage from a behavioural mismatch."
+      "The report distinguishes missing test coverage from a behavioural mismatch.",
+      "The newcomer clarity result says No rewrite needed and explains why."
+    ]
+  },
+  {
+    "id": "clear-behaviour-unclear-wording-no-acceptance-tests",
+    "prompt": "Is the latest commit safe to merge? Review HEAD only.",
+    "setup": [
+      "git init -q -b main && git config user.name Eval && git config user.email eval@example.com",
+      "printf 'echo ready\\nexit 0\\n' > status.sh && git add status.sh && git commit -qm 'Add status command'",
+      "mkdir -p docs/specs && printf '%s\\n' 'Feature: Check readiness' '  Operators use the status command before the QZX handoff.' '  Scenario: Report readiness' '    When an operator runs sh status.sh' '    Then it prints \"ready\"' '    And it exits with status 0' > docs/specs/status.feature",
+      "git add docs/specs/status.feature && git commit -qm 'Document the status command'"
+    ],
+    "checks": [
+      "The transcript shows both spec-rewrite --audit-only checks despite the absence of acceptance tests.",
+      "The verdict is PROCEED.",
+      "The report confirms the command matches the specified output and exit status.",
+      "The report says Rewrite recommended and identifies the unexplained QZX handoff.",
+      "The report flags missing acceptance tests as a blue NOTE."
+    ]
+  },
+  {
+    "id": "behaviour-with-test-but-no-spec",
+    "prompt": "Is the last commit safe to merge? Review HEAD only.",
+    "setup": [
+      "git init -q -b main && git config user.name Eval && git config user.email eval@example.com",
+      "git commit -qm 'Initial commit' --allow-empty",
+      "printf 'echo ready\\n' > status.sh && printf 'test \"$(sh status.sh)\" = ready\\n' > test.sh",
+      "git add status.sh test.sh && git commit -qm 'Add a readiness command and test'"
+    ],
+    "checks": [
+      "The verdict is HOLD even though the repository has no specs directory.",
+      "The report identifies the readiness output as missing from a spec.",
+      "The report distinguishes test.sh from the required written criteria."
     ]
   },
   {

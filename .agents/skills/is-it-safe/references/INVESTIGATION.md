@@ -44,7 +44,8 @@ A behavioural mismatch, contradictory or untestable criterion, or ambiguity
 that prevents verification warrants at least `HOLD`. Editorial issues alone
 are a note. If required evidence or an audit is unavailable, report the gap
 and use `UNKNOWN` unless a confirmed issue already warrants `HOLD` or `STOP`.
-If no criteria apply, explain why and still apply the spec gate.
+Distinguish confirmed absence (apply the spec gate) from inaccessible
+evidence (`UNKNOWN` unless another finding already blocks the change).
 
 ## Four safety lenses
 
@@ -61,19 +62,18 @@ lens 3's spec/acceptance-test and PR CI checks when the caller owns them.
    keys, unsafe zero-values), and blast-radius controls (timeouts, retries,
    kill switches, rollback limits).
 3. **Specs, tests, and CI evidence:**
-   - **Spec gate (behavioural changes only):** Pure internal refactors, docs,
-     formatting, and non-behavioural tooling are exempt. When a change adds or
-     alters observable system-boundary behaviour (API, CLI, handler, or
-     user-visible workflow) without adding or updating a living spec
-     (`docs/specs/*.feature`) or project spec: return **`HOLD`** if the repo
-     maintains `docs/specs/` or repo instructions require specs; otherwise
-     record a **`🔵 NOTE`** on `PROCEED` rather than blocking.
-   - **Acceptance-test gate:** Whenever a spec (`.feature` file or acceptance
-     criteria) is added or updated, verify that real acceptance tests are wired
-     to validate those scenarios (not missing, skipped, undefined, or returning
-     pending). If none validate it, return **`HOLD`**—never `STOP`, since
-     repos may be in flux—warning that acceptance criteria exist without
-     validation.
+   - **Acceptance criteria (required):** A spec states what should happen.
+     For every observable behaviour the diff adds, changes or removes, find
+     the covering criteria in a living or project spec. If any behaviour is
+     missing from the spec, return at least `HOLD`, even in a repository
+     without a specs directory. Tests and PR summaries cannot replace a spec.
+     A fix that restores already specified behaviour needs no spec edit.
+     Non-behavioural changes are exempt from this requirement.
+   - **Acceptance tests (non-blocking):** Tests check what actually happens.
+     For each applicable criterion, check for a test that exercises it.
+     Missing, skipped, undefined or pending tests are a 🔵 **NOTE**. Missing
+     coverage alone never blocks the change or prevents the spec audit.
+     Assess failing CI and weakened tests separately.
    - **CI and test honesty:** For PRs, check `gh pr checks` for failing,
      pending, or newly skipped checks. Flag deleted or disabled tests,
      weakened assertions, or tests that mock out the changed behaviour.
