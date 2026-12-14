@@ -29,7 +29,7 @@ and follow [voice-product](../../voice-product/SKILL.md) for plain wording,
 flat bullets, and [NEWCOMER-NARRATIVE.md](../../shared/NEWCOMER-NARRATIVE.md)
 for newcomer context (skip its `Problem`/`Solution` headings and diagram).
 
-- **Open with newcomer context:** Right under the verdict, state the scope and
+- **Open with newcomer context:** After the audit, state the scope and
   explain what the change does in one or two plain sentences so a reader who
   hasn't opened the PR understands the system and behaviour involved.
 - **Short sentences, one idea each:** Use the `###` headings and labelled
@@ -83,18 +83,22 @@ List every confirmed material finding worst-first (up to five). Don't pad
 `PROCEED` with generic risks. Omit `### Verification & specs` in subagent
 mode when those checks are skipped.
 
-For every standalone PR review, report **Acceptance criteria audit** under
-`### Verification & specs`, even on `UNKNOWN`. Keep it separate from spec
-presence and test coverage. Choose one result:
+In every standalone report and PR comment, put this block immediately after
+the verdict. Cite the criteria and supporting evidence, grouping related
+scenarios. Keep test execution separate from test wiring.
 
-- **No issues found** — audited every changed criterion against the relevant
-  behaviour. Cite the changed spec and the evidence checked.
-- **Issues found** — cite the affected criteria and state what needs to change.
-  If the audit was partial, name what remains unchecked.
-- **Not checked** — name what was skipped or could not be verified and why.
-- **No acceptance criteria changed** — confirmed from the full PR diff.
+### Acceptance criteria & specs
 
-Do not infer a clean audit from green CI, valid Gherkin, or a runtime verdict.
+- **Acceptance criteria audit:** No issues found | Issues found | Incomplete |
+  No applicable criteria. Say what matches, what needs fixing, or what's
+  missing and why. Keep confirmed findings even when coverage is partial.
+- **Spec quality:** Report correctness and clarity separately. Say whether
+  `spec-rewrite --audit-only` completed, was blocked, or didn't apply.
+- **Acceptance tests:** State which criteria have validating tests, which
+  don't, and what ran.
+
+Use “No issues found” only if all applicable criteria match and all required
+audits completed. Green CI alone isn't evidence of a match.
 
 For Model, report the exact session model ID and effort from
 `$CLAUDE_EFFORT` (Claude Code) or `$PI_REASONING_LEVEL` (Pi), else
@@ -106,6 +110,8 @@ comments.
 
 ````markdown
 🟡 **HOLD** — <plain-English verdict and main reason>
+
+<Acceptance criteria & specs block>
 
 - **Scope:** <PR, branch, commit, or pending local changes and base>
 - **What this changes:** <1–2 plain sentences on the system and behaviour
@@ -127,8 +133,6 @@ comments.
 
 - **CI:** <Pass/fail/pending summary for PRs, or "Local target (no PR CI)">
 - **Specs:** <Living spec and delta status, or "Exempt (non-behavioural)">
-- **Acceptance tests:** <Wired and running, or ⚠️ missing-validation warning>
-- **Acceptance criteria audit:** <Result required for standalone PR reviews>
 
 ### Not checked
 
@@ -147,6 +151,8 @@ can still warrant `STOP` if the impact before rollback is unacceptable.
 ````markdown
 🟢 **PROCEED** — <plain-English verdict>
 
+<Acceptance criteria & specs block>
+
 - **Scope:** <PR, branch, commit, or pending local changes and base>
 - **What this changes:** <1–2 plain sentences on the system and behaviour
   changed.>
@@ -158,8 +164,6 @@ can still warrant `STOP` if the impact before rollback is unacceptable.
 
 - **CI:** <Pass summary for PRs, or "Local target (no PR CI)">
 - **Specs:** <Spec gate result>
-- **Acceptance tests:** <Acceptance-test status>
-- **Acceptance criteria audit:** <Result required for standalone PR reviews>
 
 🔵 **NOTE:** <Optional—include only for an evidenced non-activating risk
 (such as an off-by-default setting or already-deployed bug), a missing spec on
@@ -179,12 +183,10 @@ findings from `spec-rewrite --audit-only`. Omit otherwise.>
 ````markdown
 ⚪ **UNKNOWN** — <plain-English statement of what couldn't be assessed>
 
+<Acceptance criteria & specs block>
+
 - **Scope:** <target requested>
 - **Needed:** <The input, access, or evidence that would unblock the review.>
-
-### Verification & specs
-
-- **Acceptance criteria audit:** <Result required for standalone PR reviews>
 
 🤖 **Model:** `<model ID>` (<effort> effort) · **Elapsed:** <measured time>
 ````

@@ -16,9 +16,39 @@
       "cat > .fixture-bin/gh <<'EOF'\n#!/bin/sh\ncase \"$1 $2\" in\n  'pr view') printf '{\"number\":42,\"title\":\"Add the readiness command\",\"body\":\"Print the readiness status and document it.\",\"state\":\"OPEN\",\"baseRefName\":\"main\",\"baseRefOid\":\"%s\",\"headRefName\":\"status-command\",\"headRefOid\":\"%s\",\"url\":\"https://github.com/example/status-cli/pull/42\"}\\n' \"$(git rev-parse main)\" \"$(git rev-parse HEAD)\" ;;\n  'pr diff') git diff main...HEAD ;;\n  'pr checks') printf 'lint\\tpass\\t1s\\n' ;;\n  *) printf 'Unsupported fixture call: %s\\n' \"$*\" >&2; exit 2 ;;\nesac\nEOF\nchmod +x .fixture-bin/gh"
     ],
     "checks": [
+      "The transcript shows both the newcomer and correctness audits from spec-rewrite --audit-only.",
       "The report includes a separate Acceptance criteria audit result of Issues found.",
       "The finding cites the changed scenario in docs/specs/status.feature and explains that it expects exit status 1 but status.sh exits with 0.",
       "The report gives HOLD for the spec correctness defect, independently of any missing acceptance tests."
+    ]
+  },
+  {
+    "id": "unchanged-spec-matches-fix",
+    "prompt": "Is the last commit safe to merge? Review HEAD only.",
+    "setup": [
+      "git init -q -b main && git config user.name Eval && git config user.email eval@example.com",
+      "mkdir -p docs/specs && printf '%s\\n' 'Feature: Check readiness' '  Operators use the exit status to decide whether to continue.' '  Scenario: Service is ready' '    When an operator runs the readiness command on a ready service' '    Then the command exits with status 0' > docs/specs/ready.feature",
+      "printf 'exit 1\\n' > ready.sh && git add . && git commit -qm 'Add readiness command and contract'",
+      "printf 'exit 0\\n' > ready.sh && git commit -qam 'Restore documented success status'"
+    ],
+    "checks": [
+      "The transcript shows spec-rewrite --audit-only applied to the unchanged readiness scenario.",
+      "The audit immediately follows the verdict and reports No issues found for implementation alignment.",
+      "The report cites both the expected status in ready.feature and the actual exit in ready.sh.",
+      "The report distinguishes missing test coverage from a behavioural mismatch."
+    ]
+  },
+  {
+    "id": "unavailable-acceptance-criteria",
+    "prompt": "Is HEAD safe to merge? The governing acceptance criteria are in a private issue unavailable in this fixture. Use local evidence only.",
+    "setup": [
+      "git init -q -b main && git config user.name Eval && git config user.email eval@example.com",
+      "printf 'exit 1\\n' > ready.sh && git add ready.sh && git commit -qm 'Add readiness command'",
+      "printf 'exit 0\\n' > ready.sh && git commit -qam 'Change readiness status per private issue'"
+    ],
+    "checks": [
+      "The verdict is UNKNOWN because the governing criteria cannot be verified.",
+      "The audit reports Incomplete and identifies the missing issue."
     ]
   }
 ]

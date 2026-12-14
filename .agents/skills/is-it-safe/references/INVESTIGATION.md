@@ -28,6 +28,24 @@
 Done when the exact diff and baseline are identified, or the report says why
 they couldn't be.
 
+## Acceptance review
+
+Review all changed criteria and find unchanged ones governing the affected
+behaviour in living specs, project specs, linked issues and the PR description.
+Compare removed or weakened criteria with the base and documented intent.
+
+For each applicable criterion, compare the expected outcome with what the
+reviewed revision does. Trace the implementation and inspect the tests. Cite
+the criterion and evidence. Distinguish a specified trade-off from a mismatch.
+Check prose directly. For Gherkin, audit both correctness and newcomer clarity
+using the reviewed revision (the base for removals), not just the PR diff.
+
+A behavioural mismatch, contradictory or untestable criterion, or ambiguity
+that prevents verification warrants at least `HOLD`. Editorial issues alone
+are a note. If required evidence or an audit is unavailable, report the gap
+and use `UNKNOWN` unless a confirmed issue already warrants `HOLD` or `STOP`.
+If no criteria apply, explain why and still apply the spec gate.
+
 ## Four safety lenses
 
 Scan the full diff and intent against all four lenses as triage prompts, not a
@@ -56,15 +74,6 @@ lens 3's spec/acceptance-test and PR CI checks when the caller owns them.
      pending). If none validate it, return **`HOLD`**—never `STOP`, since
      repos may be in flux—warning that acceptance criteria exist without
      validation.
-   - **Spec quality audit (changed Gherkin only):** Whenever the diff adds or
-     modifies `.feature` files or `## Acceptance Criteria` Gherkin blocks (and
-     not in subagent mode), read and follow
-     [spec-rewrite](../../spec-rewrite/SKILL.md) with `--audit-only` on the
-     changed Gherkin only. Correctness defects (contradictory, impossible, or
-     unfalsifiable scenarios) or ambiguity that makes the contract unreadable
-     return **`HOLD`**; editorial clarity findings (unexplained jargon,
-     missing `Feature:`/`Rule:` background, or verbose steps) become a
-     **`🔵 NOTE`** suggesting `spec-rewrite` rather than blocking.
    - **CI and test honesty:** For PRs, check `gh pr checks` for failing,
      pending, or newly skipped checks. Flag deleted or disabled tests,
      weakened assertions, or tests that mock out the changed behaviour.
