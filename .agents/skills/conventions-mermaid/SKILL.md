@@ -88,8 +88,10 @@ resolved to an absolute path; it needs only Python 3:
 python3 "$script" < "/tmp/diagram-${id}.mmd"
 ```
 
-Check a link with `python3 "$script" --decode '<url>'`, which prints the
-source back. Files meant for GitHub or HTML keep `mermaid` fences and no link.
+Decode the URL with `python3 "$script" --decode '<url>'`. Include the link
+only if the decoded source matches the fence. If the helper is unavailable or
+the check fails, show the source without a link. Do not construct the URL by
+hand. Files meant for GitHub or HTML keep `mermaid` fences and no link.
 
 ## Saving an image
 
