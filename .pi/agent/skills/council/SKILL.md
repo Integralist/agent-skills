@@ -64,7 +64,7 @@ note that `make install-pi PI_MODELS=true` installs `.pi/agent/models.json`.)
 
 | Provider | Default model | Alternate when default is active |
 | --- | --- | --- |
-| `github-copilot` | `github-copilot/gpt-6.2-astra` | `github-copilot/gpt-6.2-sol` |
+| `github-copilot` | `github-copilot/gpt-6.3-astra` | `github-copilot/gpt-6.2-sol` |
 | `google-vertex` | `google-vertex/gemini-4-carbon` | `google-vertex/gemini-4-hydrogen` |
 | `amazon-bedrock` | `amazon-bedrock/global.anthropic.claude-opus-5-5` | `amazon-bedrock/global.anthropic.claude-sonnet-5-5` |
 
