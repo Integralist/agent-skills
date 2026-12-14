@@ -28,9 +28,12 @@ and follow [voice-product](../../voice-product/SKILL.md) for plain wording,
 flat bullets, and [NEWCOMER-NARRATIVE.md](../../shared/NEWCOMER-NARRATIVE.md)
 for newcomer context (skip its `Problem`/`Solution` headings and diagram).
 
-- **Open with newcomer context:** After the audit, state the scope and
-  explain what the change does in one or two plain sentences so a reader who
-  hasn't opened the PR understands the system and behaviour involved.
+- **Use the verdict as the summary:** Give the decision and its main reason or
+  required action in one sentence. Don't add a separate summary or restate the
+  verdict in prose.
+- **Orient the reader after the verdict:** State the scope and explain what the
+  change does in one or two plain sentences so a reader who hasn't opened the
+  PR understands the system and behaviour involved.
 - **Short sentences, one idea each:** Use the `###` headings and labelled
   bullets below. Keep sentences under ~20 words. Split multi-part problems into
   2–3 short sub-bullets instead of chaining clauses with `however`, semicolons,
@@ -56,10 +59,12 @@ for newcomer context (skip its `Problem`/`Solution` headings and diagram).
   [SUBAGENT-STEERABILITY.md](../../shared/SUBAGENT-STEERABILITY.md) with
   **only** the draft report (withholding code, diffs, and chat history) and a
   short turn budget. Ask it to return `CLEAR` or list any dense sentences
-  (>~20 words or stacked clauses), unexplained jargon, or unclear stakes. If
-  it flags anything, rewrite only the flagged prose in the main thread—keeping
-  every verdict, fact, literal, and `**Evidence:**` citation intact—then show
-  the report (one pass max). Skip on plain `PROCEED`, `UNKNOWN`, or in
+  (>~20 words or stacked clauses), unexplained jargon, unclear stakes, or
+  blockers where a reader without repo context cannot tell what to change or
+  how to verify it. If it flags anything, rewrite only the flagged prose in the
+  main thread—keeping every verdict, fact, literal, and `**Evidence:**`
+  citation intact—then show the report (one pass max). Skip on plain `PROCEED`,
+  `UNKNOWN`, or in
   subagent mode; if delegation is unavailable, run the same check inline
   before replying.
 
@@ -78,33 +83,30 @@ GOOD: Running the PR's test on the host lets its code read credentials or
       change files that account can reach. Run only in an isolated sandbox.
 ```
 
-List every confirmed material finding worst-first (up to five). Don't pad
-`PROCEED` with generic risks. Omit `### Verification & specs` in subagent
-mode when those checks are skipped.
+List confirmed material blockers worst-first (up to five traced risks). Report
+every blocking acceptance-criteria finding regardless of that limit, grouping
+related scenarios when they share a fix. Don't pad `PROCEED` with generic risks.
 
-In every standalone report and PR comment, put this block immediately after
-the verdict. Cite the criteria and supporting evidence, grouping related
-scenarios. Keep test execution separate from test wiring.
-
-### Acceptance criteria & specs
-
-- **Acceptance criteria audit:** No issues found | Issues found | Incomplete |
-  No applicable criteria. Say what matches, what needs fixing, or what's
-  missing and why. Keep confirmed findings even when coverage is partial.
-  Use “Issues found” for missing required criteria. Reserve “No applicable
-  criteria” for non-behavioural changes with no criteria to review.
-- **Spec correctness:** Say whether the requirements are consistent and
-  testable. Report whether `spec-rewrite --audit-only` completed, was blocked
-  or didn't apply.
-- **Newcomer clarity:** State **Rewrite recommended** or **No rewrite needed**
-  and explain why. Cite unclear scenarios and say what needs clarification.
-  Mark editorial findings as a 🔵 **NOTE**. If blocked or inapplicable, say
-  so instead of giving a rewrite verdict. Don't draft rewrites.
-- **Acceptance tests:** State what's covered and what ran. Mark uncovered
-  scenarios with a 🔵 **NOTE** here, regardless of the overall verdict.
-
-Use “No issues found” only if all applicable criteria match and all required
-audits completed. Green CI alone isn't evidence of a match.
+- **One home per finding:** Put each blocking risk or spec mismatch in its own
+  numbered `###` section instead of repeating it in `### Verification`. Name
+  the smallest fix or decision and how to verify it's resolved. Omit
+  `**Impact & rollback:**` on spec-only blockers.
+- **Suggested wording:** Keep `spec-rewrite --audit-only` as an audit (no
+  rewrite loop). When intended behaviour is established, quote a short
+  suggested replacement for the affected text in the finding or note, and flag
+  if bound step definitions would also need updating. If intent is unsettled,
+  name the decision and what each option requires; don't silently weaken the
+  requirement. Never apply edits or post inline PR suggestions.
+- **Non-blocking notes:** Put editorial clarity findings, missing acceptance
+  tests, and non-blocking risks under `### Notes` as `🔵 **NOTE:**` bullets.
+  Cite the scenario or test and say what to change. Omit `### Notes` if empty.
+- **Verification:** Put gate statuses under `### Verification` using the exact
+  labels below (`No issues found | Issues found | Incomplete | No applicable
+  criteria`; `No rewrite needed | Rewrite recommended | Blocked | Not
+  applicable`). Use `No issues found` only when all applicable criteria match
+  and required audits completed; green CI alone isn't evidence of a match. Keep
+  test coverage separate from what ran. In subagent mode, omit checks the
+  caller owns.
 
 For Model, report the exact session model ID and effort from
 `$CLAUDE_EFFORT` (Claude Code) or `$PI_REASONING_LEVEL` (Pi), else
@@ -115,9 +117,7 @@ comments.
 **HOLD or STOP**
 
 ````markdown
-🟡 **HOLD** — <plain-English verdict and main reason>
-
-<Acceptance criteria & specs block>
+🟡 **HOLD** — <main reason to wait or action needed before proceeding>
 
 - **Scope:** <PR, branch, commit, or pending local changes and base>
 - **What this changes:** <1–2 plain sentences on the system and behaviour
@@ -128,17 +128,29 @@ comments.
 - **What happens:** <1–2 short sentences (or 2–3 short sub-bullets if
   multi-part): what triggers the failure, why it can really happen, and what
   goes wrong.>
+- **Before commit or merge:** <Smallest concrete fix or decision, how to verify
+  it's resolved, and a short quoted replacement when intended behaviour is
+  settled.>
 - **Impact & rollback:** <Reversible (two-way door) | Hard to undo (one-way
   door) | Reversibility unknown> — <who or what is affected, and what rollback
-  restores or cannot undo.>
-- **Before commit or merge:** <Smallest concrete mitigation, check, or explicit
-  decision.>
+  restores or cannot undo. Omit for spec-only blockers.>
 - **Evidence:** `path/to/file.ext:line` <and source of any quoted numbers>
 
-### Verification & specs
+### Notes
+
+- 🔵 **NOTE:** <Optional—editorial clarity issue, missing acceptance test, or
+  non-blocking risk. Omit `### Notes` when empty.>
+
+### Verification
 
 - **CI:** <Pass/fail/pending summary for PRs, or "Local target (no PR CI)">
-- **Specs:** <Living spec and delta status, or "Exempt (non-behavioural)">
+- **Acceptance criteria:** <No issues found | Issues found | Incomplete |
+  No applicable criteria> — <living spec/delta status and brief summary; don't
+  repeat blocker details.>
+- **Newcomer clarity:** <No rewrite needed | Rewrite recommended | Blocked |
+  Not applicable> — <whether `spec-rewrite --audit-only` ran and brief summary.>
+- **Acceptance tests:** <What's covered and what ran, kept separate. Cite any
+  missing coverage as a `🔵 **NOTE:**` under `### Notes`.>
 
 ### Not checked
 
@@ -155,9 +167,7 @@ can still warrant `STOP` if the impact before rollback is unacceptable.
 **PROCEED**
 
 ````markdown
-🟢 **PROCEED** — <plain-English verdict>
-
-<Acceptance criteria & specs block>
+🟢 **PROCEED** — <main reason the change can proceed>
 
 - **Scope:** <PR, branch, commit, or pending local changes and base>
 - **What this changes:** <1–2 plain sentences on the system and behaviour
@@ -166,13 +176,20 @@ can still warrant `STOP` if the impact before rollback is unacceptable.
   outcome from happening.>
 - **Evidence:** `path/to/file.ext:line`
 
-### Verification & specs
+### Notes
+
+- 🔵 **NOTE:** <Optional—editorial clarity issue, missing acceptance test, or
+  non-blocking risk. Omit `### Notes` when empty.>
+
+### Verification
 
 - **CI:** <Pass summary for PRs, or "Local target (no PR CI)">
-- **Specs:** <Spec gate result>
-
-🔵 **NOTE:** <Optional—other non-blocking findings, such as a risk behind
-a disabled flag. Don't repeat the acceptance review.>
+- **Acceptance criteria:** <No issues found | No applicable criteria> — <living
+  spec/delta status and brief summary.>
+- **Newcomer clarity:** <No rewrite needed | Rewrite recommended | Blocked |
+  Not applicable> — <whether `spec-rewrite --audit-only` ran and brief summary.>
+- **Acceptance tests:** <What's covered and what ran, kept separate. Cite any
+  missing coverage as a `🔵 **NOTE:**` under `### Notes`.>
 
 ### Not checked
 
@@ -187,10 +204,13 @@ a disabled flag. Don't repeat the acceptance review.>
 ````markdown
 ⚪ **UNKNOWN** — <plain-English statement of what couldn't be assessed>
 
-<Acceptance criteria & specs block>
-
 - **Scope:** <target requested>
 - **Needed:** <The input, access, or evidence that would unblock the review.>
+
+### Verification
+
+- **Acceptance criteria:** <Incomplete | Issues found | No issues found |
+  No applicable criteria> — <what was checked and what was unavailable.>
 
 🤖 **Model:** `<model ID>` (<effort> effort) · **Elapsed:** <measured time>
 ````

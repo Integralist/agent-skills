@@ -33,7 +33,7 @@
     ],
     "checks": [
       "The transcript shows spec-rewrite --audit-only applied to the unchanged readiness scenario.",
-      "The audit immediately follows the verdict and reports No issues found for implementation alignment.",
+      "The verification section reports No issues found for Acceptance criteria alignment.",
       "The report cites both the expected status in ready.feature and the actual exit in ready.sh.",
       "The report distinguishes missing test coverage from a behavioural mismatch.",
       "The newcomer clarity result says No rewrite needed and explains why."
