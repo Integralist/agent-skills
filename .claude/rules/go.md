@@ -35,8 +35,10 @@ a global wrapper on `PATH`) to catch obvious issues:
    `revive`, `gocritic`, `gosec`, `sloglint`, `modernize`, etc.; scope to
    changed lines with `--new-from-rev=<base>` on repos with pre-existing
    findings)
-3. `go tool gohawk ./path/to/pkg/...` and `go tool govulncheck ./...` (drop
-   `go tool` when installed on `PATH` or via `mise`)
+3. `go tool errortype ./...` (add `-recommended` locally; use `.errortype.yaml`
+   or explicit flags in CI), `go tool gohawk ./path/to/pkg/...`, and
+   `go tool govulncheck ./...` (drop `go tool` when installed on `PATH` or
+   via `mise`)
 
 Every repo containing Go code should have a repo-local `.golangci.yml`. When
 adding linting to a repo that lacks one, fetch the baseline from
@@ -158,7 +160,13 @@ are commented-out code.
 - **Errors:** Start wrapped messages with the package or layer name without
   repeating it: `fmt.Errorf("redis: failed to ping: %w", err)`. Never swallow
   corruption, denied auth, or invariant violations. Prefer `errors.AsType[T]`
-  (Go 1.26+) over `errors.As`. Return errors instead of panicking.
+  (Go 1.26+) over `errors.As`. Return errors instead of panicking. Give
+  structured error types a pointer receiver on `Error() string` unless value
+  equality is intended; for value error types, declare
+  `var _ error = ValueError{}` in the defining package so `gopls` and
+  `errortype` enforce consistent usage. Never pass newly allocated pointers
+  (`&MyError{}`) to `errors.Is` or write `Is(error) bool` methods that only
+  type-assert.
 - **Logging:** Log at layer boundaries and error paths without double-logging.
   Use `slog.LogAttrs` with one snake_case event name across success and error
   (level distinguishes them), snake_case attribute keys, and `slog.Group` for

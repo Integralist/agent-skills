@@ -19,8 +19,8 @@ creating or overhauling its `Makefile`:
 1. Read and include the Go variables (`DIFF`, `FIX`, `GO_*`, `GOLANGCI_LINT_*`)
    and targets (`ci-check`, `ci-lint`, `go-*`, `tools-*`) from
    [GO-TEMPLATE.md](../skills/conventions-make/references/GO-TEMPLATE.md).
-2. Look up the latest stable release of each pinned tool (`golangci-lint`,
-   `gohawk`, `govulncheck`)—for example via `gh release view` or
+2. Look up the latest stable release of each pinned tool (`errortype`,
+   `golangci-lint`, `gohawk`, `govulncheck`)—for example via `gh release view` or
    `go list -m -versions`—and update the template's `*_VERSION` variables
    before writing the `Makefile` (unless matching versions already pinned by
    the repo, such as in `.mise.toml` or `bin/lint-tools.sh`).
@@ -79,9 +79,10 @@ creating or overhauling its `Makefile`:
 
 ## Tool management
 
-- Pin every tool in `GO_TOOLS` (such as `gohawk` and `govulncheck`) to an
-  explicit version variable (`<pkg>@$(strip $(<TOOL>_VERSION))`) instead of
-  floating `@latest`, and invoke them through `GO_TOOL_PREFIX ?= go tool`.
+- Pin every tool in `GO_TOOLS` (such as `errortype`, `gohawk`, and
+  `govulncheck`) to an explicit version variable
+  (`<pkg>@$(strip $(<TOOL>_VERSION))`) instead of floating `@latest`, and
+  invoke them through `GO_TOOL_PREFIX ?= go tool`.
   - When `GO_TOOL_PREFIX` is non-empty, `tools-install` runs
     `go get -tool <pkg>@<version>` so versions are pinned in `go.mod` and run
     via `go tool <name>`.

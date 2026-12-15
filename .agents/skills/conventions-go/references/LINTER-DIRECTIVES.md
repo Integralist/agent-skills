@@ -9,6 +9,7 @@ suppression; use tool-specific directives only when invoking a standalone tool.
 | Tool          | Directive                                              | Scope                                     |
 | ------------- | ------------------------------------------------------ | ----------------------------------------- |
 | golangci-lint | `//nolint:<linter>[,<linter>] // <reason>`             | same line (reason after `//` is required) |
+| errortype     | `//nolint:errortype`                                   | package doc, decl doc, or EOL (type/var)  |
 | staticcheck   | `//lint:ignore <check> <reason>`                       | same line                                 |
 | gosec         | `// #nosec G<code> <reason>`                           | same line or line above                   |
 | contextcheck  | `//nolint:contextcheck`                                | function doc comment above `func`         |

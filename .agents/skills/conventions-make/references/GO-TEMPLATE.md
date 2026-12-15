@@ -29,6 +29,7 @@ adjust `GO_TOOLS` or `.DEFAULT_GOAL` as needed, and add `.env.mk` to
 #
 # Standalone Go tools (not bundled in golangci-lint, managed via GO_TOOLS):
 #
+#   - errortype   (error pointer/value consistency, comparisons, and naming)
 #   - gohawk      (concurrency and resource-lifecycle analysis)
 #   - govulncheck (vulnerability scanning)
 
@@ -40,8 +41,10 @@ SHELL := /usr/bin/env bash
 
 # ─── Overridable Variables (A-Z) ─────────────────────────────────────────────
 
-DIFF ?= false                                          ## Set DIFF=true to preview go-fix/go-fmt without modifying files
-FIX ?= false                                           ## Set FIX=true to apply auto-fixes in go-lint
+DIFF ?= false                                          ## Set DIFF=true to preview go-errortype/go-fix/go-fmt without modifying files
+ERRORTYPE_FLAGS ?=                                     ## Extra flags passed to errortype (e.g. -recommended locally)
+ERRORTYPE_VERSION ?= v0.0.13                           ## Pinned fillmore-labs.com/errortype version
+FIX ?= false                                           ## Set FIX=true to apply auto-fixes in go-errortype/go-lint
 GO_PACKAGES ?= ./...                                   ## Go package pattern to check, test, or fix
 GO_TEST_FLAGS ?= -race                                 ## Flags passed to go test
 GO_TOOL_PREFIX ?= go tool                              ## Tool runner prefix (clear with GO_TOOL_PREFIX= to use PATH binaries)
@@ -57,6 +60,7 @@ GOVULNCHECK_VERSION ?= v1.9.0                          ## Pinned golang.org/x/vu
 # Standalone Go tools tracked via `go get -tool` (or `go install` when GO_TOOL_PREFIX is empty).
 # Pin explicit versions here; never add golangci-lint (install its release binary via tools-install).
 GO_TOOLS ?= \
+	fillmore-labs.com/errortype@$(strip $(ERRORTYPE_VERSION)) \
 	github.com/kojah/gohawk@$(strip $(GOHAWK_VERSION)) \
 	golang.org/x/vuln/cmd/govulncheck@$(strip $(GOVULNCHECK_VERSION))
 
@@ -93,7 +97,7 @@ help: ## Display available targets and variables
 ci-check: ci-lint test ## Run all CI checks locally (lint, vuln scan, and tests)
 
 .PHONY: ci-lint
-ci-lint: go-hawk go-lint go-vuln ## Run CI static analysis, concurrency/resource checks, and vuln scan
+ci-lint: go-errortype go-hawk go-lint go-vuln ## Run CI static analysis, error/concurrency checks, and vuln scan
 
 # ─── Go Quality & Tests (A-Z) ────────────────────────────────────────────────
 
@@ -102,6 +106,10 @@ go-deps-update: ## Update Go dependencies and tidy go.mod
 	go get -u -t ./...
 	go mod tidy
 	@if [ -d "vendor" ]; then go mod vendor; fi
+
+.PHONY: go-errortype
+go-errortype: ## Check Go error type consistency and comparisons with errortype (opts: DIFF=true, ERRORTYPE_FLAGS, FIX=true, GO_PACKAGES)
+	$(strip $(GO_TOOL_PREFIX)) errortype $(if $(filter true,$(DIFF)),-fix -diff,$(if $(filter true,$(FIX)),-fix)) $(strip $(ERRORTYPE_FLAGS)) $(GO_PACKAGES)
 
 .PHONY: go-fix
 go-fix: ## Run go fix modernizers (opts: DIFF=true, GO_PACKAGES)

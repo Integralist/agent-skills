@@ -39,6 +39,7 @@ Pin standalone Go tools at explicit versions in `go.mod` with `go get -tool`
 (or install globally with `go install` in zero-dependency modules):
 
 ```bash
+go get -tool fillmore-labs.com/errortype@v0.0.13     # requires Go 1.26+
 go get -tool github.com/kojah/gohawk@v0.8.1          # requires Go 1.26+
 go get -tool golang.org/x/vuln/cmd/govulncheck@v1.9.0
 ```
