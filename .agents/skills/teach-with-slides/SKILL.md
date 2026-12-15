@@ -24,9 +24,9 @@ concepts to why they matter to the learner.
    Fastly-inspired only when explicitly requested. Accept an explicit custom
    theme when the tools support it.
 3. **Set the level** from what the conversation says about the audience, or
-   use a curious general audience. Ask about audience, length, or goal only
-   when the answer would materially change the deck; otherwise assume and
-   list the assumption at the end.
+   use a curious general audience. Ask one short question about audience,
+   depth, or goal when the answer would materially change the deck; otherwise
+   assume and list the assumption at the end.
 4. **Build the teaching arc:** a relatable hook or question, the core mental
    model, ideas in useful order, and a recap or quick understanding check.
    Aim for 6–10 slides unless the user or topic needs another length.

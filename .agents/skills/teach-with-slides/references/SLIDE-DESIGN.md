@@ -9,7 +9,10 @@ presentation rules.
 - Follow [ANALOGY-GUIDANCE.md](../../shared/ANALOGY-GUIDANCE.md) when using
   analogies.
 - Add a small knowledge check when it reinforces learning; never let it
-  replace or weaken the explanation.
+  replace or weaken the explanation. Prefer questions that ask the learner to
+  predict an outcome, spot a flaw in a plausible-but-wrong claim, or apply the
+  mental model to a new case rather than recall definitions, and pair each
+  with a brief explanation of why.
 
 Teaching content belongs here. Theme, layout, typography, and diagram
 appearance belong to design's shared references, not a second local palette.
