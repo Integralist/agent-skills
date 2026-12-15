@@ -18,25 +18,25 @@ install-agents:
 	@$(STEP) --section "Agents"
 	@mkdir -p ~/.agents
 	@$(STEP) "AGENTS.md → ~/.agents/AGENTS.md" cp .agents/AGENTS.md ~/.agents/AGENTS.md
-	@$(STEP) "skills/ → ~/.agents/skills/ (preserving synced/)" rsync -a --delete --exclude='/synced/' .agents/skills/ ~/.agents/skills/
+	@$(STEP) "skills/ → ~/.agents/skills/ (preserving synced/ and tuicr/)" rsync -a --delete --exclude='/synced/' --exclude='/tuicr/' .agents/skills/ ~/.agents/skills/
+	@bash scripts/install-tuicr-skill.sh
 
 sync-skills:
 	@mkdir -p ~/.agents
 	@$(STEP) "skills/ → ~/.agents/skills/ (preserving synced/ and local extras)" rsync -a --exclude='/synced/' .agents/skills/ ~/.agents/skills/
 
-# Shared CLI tools driven by skills in more than one harness. crit (inline
-# code-review CLI) is used by both Claude Code and Pi. Installed via Homebrew;
-# skipped with guidance when brew is absent.
+# Shared CLI tools driven by skills in more than one harness. Installed via
+# Homebrew; skipped with guidance when brew is absent.
 install-tools:
 	@$(STEP) --section "Tools"
 	@if command -v brew >/dev/null; then \
-		if brew list crit >/dev/null 2>&1; then \
-			$(STEP) --ok "crit already installed"; \
+		if brew list tuicr >/dev/null 2>&1; then \
+			$(STEP) --ok "tuicr already installed"; \
 		else \
-			$(STEP) "crit (brew install)" brew install crit || exit 1; \
+			$(STEP) "tuicr (brew install)" brew install tuicr || exit 1; \
 		fi; \
 	else \
-		$(STEP) --skip "crit: Homebrew not found — install manually from https://crit.md/"; \
+		$(STEP) --skip "tuicr: Homebrew not found — install manually from https://tuicr.dev/"; \
 	fi
 
 PI_PACKAGES := \
@@ -66,7 +66,6 @@ install-pi: install-tools
 
 install-pi-section:
 	@$(STEP) --section "Pi"
-	@$(STEP) --timing "Crit Pi skills → ~/.pi/agent/skills/" bash -c 'cd "$$HOME" && crit install pi --force'
 	@mkdir -p ~/.pi/agent/skills
 	@for dir in .pi/agent/skills/*/; do \
 		name=$$(basename "$$dir"); \

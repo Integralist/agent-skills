@@ -55,7 +55,7 @@ setTimeout(() => {
 `;
   writeFileSync(join(bin, "pi"), fakePi);
   chmodSync(join(bin, "pi"), 0o755);
-  for (const command of ["crit", "npm"]) {
+  for (const command of ["npm"]) {
     writeFileSync(join(bin, command), "#!/bin/sh\nexit 0\n");
     chmodSync(join(bin, command), 0o755);
   }
