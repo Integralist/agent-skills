@@ -85,7 +85,8 @@ https://www.integralist.co.uk/posts/how-i-use-ai/
 | [**summarize**](.agents/skills/summarize/SKILL.md)                                         | Summarise a session, file, URL, plan, or diff in a scannable shape, or format a PR/Slack/email update.   |
 | [**systematic-debugging**](.agents/skills/systematic-debugging/SKILL.md)                   | Find root causes through a four-phase debugging workflow.                                                |
 | [**talking-points**](.agents/skills/talking-points/SKILL.md)                               | Rank recurring Slack topics from you and your team for a retro or 1:1.                                   |
-| [**teach**](.agents/skills/teach/SKILL.md)                                                 | Teach a concept using persistent lessons, missions, and progress records.                                |
+| [**teach**](.agents/skills/teach/SKILL.md)                                                 | Tutor in chat to mastery through diagnostic placement, questions, a 0–5 skill map, and spaced review.    |
+| [**teach-course**](.agents/skills/teach-course/SKILL.md)                                   | Teach a concept using persistent lessons, missions, and progress records.                                |
 | [**teach-with-slides**](.agents/skills/teach-with-slides/SKILL.md)                         | Teach a topic or concept through an educational slide deck.                                              |
 | [**tech-docs**](.agents/skills/tech-docs/SKILL.md)                                         | Write or improve concise, maintainable technical documentation.                                          |
 | [**to-adr**](.agents/skills/to-adr/SKILL.md)                                               | Extract genuine architecture decisions into standalone ADRs.                                             |
