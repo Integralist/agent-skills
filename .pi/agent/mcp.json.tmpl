@@ -35,8 +35,10 @@
       "args": ["-y", "mcp-remote", "https://{{ op://Employee/Grafana MCP/URL }}/mcp"]
     },
     "portal": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://{{ op://Employee/Portal MCP/URL }}/api/mcp-actions/v1"]
+      "url": "https://{{ op://Employee/Portal MCP/URL }}/api/mcp-actions/v1",
+      "oauth": {
+        "clientId": "https://claude.ai/oauth/claude-code-client-metadata"
+      }
     },
     "slack": {
       "description": "Slack workspace search, channels, and messaging",
