@@ -108,9 +108,15 @@ related scenarios when they share a fix. Don't pad `PROCEED` with generic risks.
   test coverage separate from what ran. In subagent mode, omit checks the
   caller owns.
 
-For Model, report the exact session model ID and effort from
-`$CLAUDE_EFFORT` (Claude Code) or `$PI_REASONING_LEVEL` (Pi), else
-`effort unknown`. Report measured elapsed time, not an estimate. Include the
+For Model, report the model ID and effort that actually ran the review.
+In Pi, use the review's successful assistant response metadata from the
+current session branch (`model` and `thinkingLevel`), as the status bar does.
+Do not use a router alias such as `auto`, a routing tier, or the configured
+`$PI_REASONING_LEVEL` in place of observed values. In Claude Code, use the
+session model ID and `$CLAUDE_EFFORT`. Mark any unverified value as `unknown`.
+Reuse the review's attribution when posting it later.
+
+Report measured elapsed time, not an estimate. Include the
 `🤖 **Model:**` / `**Elapsed:**` footer in chat; omit it from approved PR
 comments.
 
