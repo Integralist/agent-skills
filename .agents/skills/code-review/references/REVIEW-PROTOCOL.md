@@ -153,8 +153,12 @@ assigned lenses. A defect belongs to the profile whose question it answers.
    changed. Hand off documented error-handling style to conventions and
    unwritten precedent to maintainability.
 4. **Maintainability:** What does this cost the next person changing it? Own
-   readability, interface ergonomics, stale docs/comments, and unwritten
-   precedent. Flag structural smells only when they carry a demonstrated cost
+   readability, interface ergonomics, stale docs/comments, unpersisted intent,
+   and unwritten precedent. Flag non-obvious design choices, deliberate
+   non-goals, or temporary shortcuts introduced by the diff whose "why" is
+   missing from code comments, living specs, or ADRs (Low severity unless it
+   invites a likely regression). Flag structural smells only when they carry a
+   demonstrated cost
    in the diff: change amplification or poor locality (*Shotgun Surgery*,
    *Divergent Change*, *Repeated Switches*), leaked ownership or coupling
    (*Feature Envy*, *Insider Trading*, *Message Chains*), or fragile interfaces
@@ -188,9 +192,11 @@ assigned lenses. A defect belongs to the profile whose question it answers.
    - Conflicts among project/living specs, docs, PR body, and code, including
      unchanged code bound by a changed contract.
    - Missing living-spec updates: whether added or changed system-boundary
-     behaviour (API, CLI, handler, or workflow) in a repository using
-     `docs/specs/` needs a new or updated Gherkin scenario and matching
-     acceptance steps; leave internal unit-only behaviour out of scope.
+     behaviour—including ad-hoc bug fixes or hotfixes—(API, CLI, handler, or
+     workflow) in a repository using `docs/specs/` needs a new or updated
+     Gherkin scenario (via [spec-delta](../../spec-delta/SKILL.md)) and
+     matching acceptance steps; leave internal unit-only behaviour out of
+     scope.
    - Every Behavioural Delta scenario appears in its named living spec, and
      every behavioural edit to `docs/specs/` appears in a delta, as
      [SPEC-FORMAT.md](../../shared/SPEC-FORMAT.md) describes.

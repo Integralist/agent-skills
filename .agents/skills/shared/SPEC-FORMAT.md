@@ -114,11 +114,12 @@ GOOD (plain context + exact contract literals):
 Write one `Feature:` per `.feature` file, named for the capability rather than
 a delivery slice. Beneath `Feature:`, write 2–4 plain lines explaining what the
 capability does in the product, who uses it, and why this boundary matters so a
-newcomer can orient without reading code. Beneath `Rule:`, add 1–2 plain lines
-stating the business guarantee when the rule title alone is not self-evident.
-Descriptions do not test requirements; express every enforceable contract or
-invariant in scenarios. Leave out project metadata, Markdown headings, and code
-fences.
+newcomer can orient without reading code. Note any enduring non-goals it
+deliberately excludes so future changes do not undo them. Beneath `Rule:`, add
+1–2 plain lines stating the business guarantee when the rule title alone is not
+self-evident. Descriptions do not test requirements; express every enforceable
+contract or invariant in scenarios. Leave out project metadata, Markdown
+headings, and code fences.
 
 ```gherkin
 Feature: {capability}
@@ -194,11 +195,12 @@ Record any required checks that cannot run as verification gaps.
 ## Placement and lifecycle
 
 Keep the change's problem, solution, scope, and rationale in the project spec;
-put lasting operational instructions in a README or runbook and durable
-architectural rationale in an ADR. Link these from the feature description
-when useful. Planning identifies target living specs without publishing
-unbuilt behaviour as current truth. Implementation updates the living features
-and their acceptance tests together.
+put lasting operational instructions in a README or runbook, enduring
+capability non-goals in the living `Feature:` description (or `AGENTS.md` WHY),
+and durable architectural rationale in an ADR. Link these from the feature
+description when useful. Planning identifies target living specs without
+publishing unbuilt behaviour as current truth. Implementation updates the
+living features and their acceptance tests together.
 
 ## Migration
 

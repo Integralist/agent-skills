@@ -107,8 +107,11 @@ agreed completion scope; record their owner and follow-up. Current obligations
 cannot become future work merely because they are blocked. Ask if the scope is
 unclear.
 
-Once these gates pass, set the project's `Status` to `Complete` and move its
-directory to `projects/completed/<yyyy-mm-dd>-<slug>/` in the same commit.
+Before archiving, promote durable non-goals, accepted shortcuts, and decisions
+from `spec.md` or `execution.md` into their lasting home (living specs, ADRs,
+`AGENTS.md`, or code comments) so intent survives archival. Once these gates
+pass, set the project's `Status` to `Complete` and move its directory to
+`projects/completed/<yyyy-mm-dd>-<slug>/` in the same commit.
 
 Keep planning documents scoped to the project they describe. Put durable
 repository usage instructions in the relevant README or `docs/` document

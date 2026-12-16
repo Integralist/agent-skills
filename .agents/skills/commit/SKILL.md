@@ -25,3 +25,9 @@ stage as deliberate.
 **Grouping.** Group related files (including tests, docs, and config) in
 dependency order. Commit obvious groups; if unclear, offer 2–3 numbered
 options, recommend one, and wait for the user's choice.
+
+**Intent check.** Before committing, scan the diff for non-obvious trade-offs,
+temporary shortcuts, or boundary changes whose "why" is missing from code
+comments, living specs, or commit context. Mention any gap briefly before
+committing—or capture the rationale in the commit body—so silent decisions do
+not land undocumented.

@@ -100,8 +100,12 @@ and stop. A context transition is not task or plan completion.
    whole plan. Explicitly pass coordinator review ownership when invoking
    [ACCEPT-SLICE.md](../shared/ACCEPT-SLICE.md) or a standalone slice command.
    Resolve due findings through the normal task/correction loop before
-   acceptance. Tick milestones only after acceptance, then prepare the next
-   slice. Finish when every slice is accepted.
+   acceptance. If implementation surfaces a missing edge case or better
+   contract, record the choice in `execution.md` and—once approved (in
+   `--auto`, stop on conflicts with approved contracts)—read and follow
+   [spec-delta](../spec-delta/SKILL.md) to keep `spec.md` and living specs in
+   sync. Tick milestones only after acceptance, then prepare the next slice.
+   Finish when every slice is accepted.
 5. **Audit and report.** Compare plan, spec, and preserved build request and
    clarifications (when available) with final code and check evidence,
    requirement by requirement. Put remaining work in
@@ -111,17 +115,24 @@ and stop. A context transition is not task or plan completion.
    the final review on all delivered changes, including residual work and
    corrections; slice reviews do not replace this whole-plan gate. Route
    required fixes through the residual task loop, rerun affected
-   checks and audit, and review corrections before completion. Complete only
-   when acceptance, final audit, and final review all pass; otherwise report
-   incomplete or partly verified with remaining gaps.
+   checks and audit, and review corrections before completion. Before
+   completing, graduate durable decisions and accepted shortcuts logged in
+   `execution.md` out of the project folder: read and follow
+   [to-adr](../to-adr/SKILL.md) for choices passing its value bar, carry
+   enduring capability non-goals into living `Feature:` descriptions (via
+   [spec-delta](../spec-delta/SKILL.md) when behaviour changes) or `AGENTS.md`
+   WHY, and ensure non-obvious code invariants have inline why-comments.
+   Complete only when acceptance, final audit, and final review all pass;
+   otherwise report incomplete or partly verified with remaining gaps.
 
 ## Log
 
 Keep `execution.md` beside the plan. Record mode, branch and baseline,
 requested and observed worker models, each task's status and commit, check
-results, review ownership and evidence references, `--auto` decisions, and the
-next action. On resume, read the log and Git history first; never redo a
-committed task. Revalidate review evidence before reusing it.
+results, review ownership and evidence references, non-trivial decisions (in
+both interactive and `--auto` modes), and the next action. On resume, read the
+log and Git history first; never redo a committed task. Revalidate review
+evidence before reusing it.
 
 ## Final report
 
@@ -130,5 +141,6 @@ Report:
 - Plan status: done, incomplete, or partly verified.
 - Commits for review, listed per [task-commits.md](references/task-commits.md#final-review-list).
 - Checks run, review reports, finding dispositions, and remaining gaps.
-- In `--auto`, the decision index from auto.md.
+- Decisions logged in `execution.md` (the decision index from
+  [auto.md](references/auto.md) in `--auto`) and where durable ones graduated.
 - Anything left and one next action.
