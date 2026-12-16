@@ -45,6 +45,7 @@ https://www.integralist.co.uk/posts/how-i-use-ai/
 | [**eval**](.agents/skills/eval/SKILL.md)                                                   | Create and run skill evaluations, then compare with the previous run.                                    |
 | [**execute-plan**](.agents/skills/execute-plan/SKILL.md)                                   | Compile, delegate, verify, and correct one plan slice at a time without model switching.                 |
 | [**explain-code**](.agents/skills/explain-code/SKILL.md)                                   | Explain what code does and why it matters to a newcomer, with a small visual.                            |
+| [**explain-thread**](.agents/skills/explain-thread/SKILL.md)                               | Explain a technical thread or cryptic comment to a newcomer, unpacking unspoken context.                 |
 | [**fix-failing-tests**](.agents/skills/fix-failing-tests/SKILL.md)                         | Diagnose supplied test failures, then fix them interactively.                                            |
 | [**git-metadata**](.agents/skills/git-metadata/SKILL.md)                                   | Analyze Git history for churn, ownership risk, defect clusters, velocity, and crises.                    |
 | [**go-testing**](.agents/skills/go-testing/SKILL.md)                                       | Write Go unit, integration, fuzz, and benchmark tests.                                                   |
@@ -246,6 +247,7 @@ The Design document is not the same artifact as `plan.md`:
 | [**code-review**](.agents/skills/code-review/SKILL.md)               | Code or a diff exists and you want defects identified                              | Verified findings and open questions                                               |
 | [**council**](.pi/agent/skills/council/SKILL.md) 🥧                  | A change is in place and you want a quick second opinion from other providers      | Cross-model findings, disagreements, and missed risks                              |
 | [**explain-code**](.agents/skills/explain-code/SKILL.md)             | You are new to the repo and want to understand what code does and why it is useful | Concise Problem/Solution explanation, visual, and optional PR-author clarification |
+| [**explain-thread**](.agents/skills/explain-thread/SKILL.md)         | A technical thread or specific comment did not land and you need the backstory     | Newcomer Problem/Proposal explanation, stated vs. inferred notes, optional visual  |
 | [**is-it-safe**](.agents/skills/is-it-safe/SKILL.md)                 | You need the worst credible outcome of committing or merging a change              | Verdict and evidence-backed impact path                                            |
 | [**precedent**](.agents/skills/precedent/SKILL.md)                   | Work is correct and you want it to match the project's own patterns                | Divergences citing the peer that sets each pattern                                 |
 | [**decide**](.agents/skills/decide/SKILL.md)                         | You must choose between consequential options                                      | Durable decision memo and recommendation                                           |
@@ -256,6 +258,7 @@ Common sequences:
 - Unclear problem space: **perspectives** → **decide**
 - Consequential engineering choice: **decide**
 - Understand a PR, commit, or local code before reviewing: **explain-code**
+- Understand a technical Slack or GitHub thread (or one cryptic reply): **explain-thread**
 - Find defects in a pull request or local diff: **code-review**
 - New code that works but may not look like its neighbours: **precedent**
 - Quick meeting or brainstorming pass: **perspectives**
