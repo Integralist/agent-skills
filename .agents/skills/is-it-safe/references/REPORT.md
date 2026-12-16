@@ -28,9 +28,10 @@ and follow [voice-product](../../voice-product/SKILL.md) for plain wording,
 flat bullets, and [NEWCOMER-NARRATIVE.md](../../shared/NEWCOMER-NARRATIVE.md)
 for newcomer context (skip its `Problem`/`Solution` headings and diagram).
 
-- **Use the verdict as the summary:** Give the decision and its main reason or
-  required action in one sentence. Don't add a separate summary or restate the
-  verdict in prose.
+- **Use the verdict as the summary:** Give the decision and the concrete
+  problem, risk, or mismatch in one plain sentence—avoid vague actions such as
+  "align the spec" that hide what disagrees. Don't add a separate summary or
+  restate the verdict in prose.
 - **Orient the reader after the verdict:** State the scope and explain what the
   change does in one or two plain sentences so a reader who hasn't opened the
   PR understands the system and behaviour involved.
@@ -123,7 +124,7 @@ comments.
 **HOLD or STOP**
 
 ````markdown
-🟡 **HOLD** — <main reason to wait or action needed before proceeding>
+🟡 **HOLD** — <concrete risk, mismatch, or blocker in one plain sentence>
 
 - **Scope:** <PR, branch, commit, or pending local changes and base>
 - **What this changes:** <1–2 plain sentences on the system and behaviour

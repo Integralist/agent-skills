@@ -66,5 +66,6 @@ attribution.
    the PR?” Post nothing unless the user says yes. Then post one top-level
    comment, not inline, starting with REPORT.md's mandatory `🤖` attribution
    line (including on revised verdicts or follow-up drafts) followed by the
-   matching report format without Model and Elapsed. If the PR can't be
-   reached or posting fails, say so.
+   matching report format without Model and Elapsed. Make the comment stand
+   alone for the PR author: drop or reframe chat-only side questions before
+   posting. If the PR can't be reached or posting fails, say so.
