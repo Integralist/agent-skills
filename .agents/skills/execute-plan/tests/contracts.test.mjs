@@ -424,7 +424,7 @@ test("planning preserves the build request and checks coverage before handoff", 
   assert.match(intentGuide, /Record later clarifications and decisions separately/);
   const guide = specGuide().replace(/\s+/g, " ");
   assert.match(guide, /Check request coverage using \[PROJECT-INTENT\.md\]\([^)]*\)'s handoff check/);
-  assert.match(spec, /whole-draft clarity check before handoff/);
+  assert.match(spec, /whole-draft clarity and correctness checks before handoff/);
   assert.match(spec, /For a scoped revision, review changed sections and related terms\/references/);
   assert.match(plan, /fresh read-only reviewer compare `intent\.md` \(or preserved source\) with the spec and plan/);
   assert.match(planGuide().replace(/\s+/g, " "), /every requirement maps to a milestone and acceptance check/);
@@ -531,7 +531,7 @@ test("plans assign runnable acceptance coverage before implementation", () => {
   for (const rule of [
     "Include an acceptance-verification contract",
     "criterion or milestone, owning living feature and scenario names",
-    "testing boundary, and verification command",
+    "testing boundary, and a runnable verification command",
     "Planning records how acceptance will be proved; execution supplies passing evidence",
     "If no feature applies, explain why and name equivalent executable assertions",
   ]) assert.ok(guideText.includes(rule), `missing plan acceptance rule: ${rule}`);
