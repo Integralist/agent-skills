@@ -41,7 +41,8 @@ spike code; never ship spike code into production or main.
 
 - **Answerable from source or docs:** Stay in [research](../research/SKILL.md).
 - **State-machine or invariant logic:** Use
-  [STATE-MODEL.md](../shared/STATE-MODEL.md) with a disposable Python BFS check.
+  [STATE-MODEL.md](../shared/STATE-MODEL.md) (Python BFS or TLA+ via
+  [tla-model](../tla-model/SKILL.md)).
 - **Contained inside one slice:** Defer to implementation and TDD in
   [execute-plan](../execute-plan/SKILL.md).
 - **Production buildup:** Writing migrations, abstractions, or unit tests under

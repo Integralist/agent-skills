@@ -88,6 +88,7 @@ https://www.integralist.co.uk/posts/how-i-use-ai/
 | [**teach-course**](.agents/skills/teach-course/SKILL.md)                                   | Teach a concept using persistent lessons, missions, and progress records.                                |
 | [**teach-with-slides**](.agents/skills/teach-with-slides/SKILL.md)                         | Teach a topic or concept through an educational slide deck.                                              |
 | [**tech-docs**](.agents/skills/tech-docs/SKILL.md)                                         | Write or improve concise, maintainable technical documentation.                                          |
+| [**tla-model**](.agents/skills/tla-model/SKILL.md)                                         | Model concurrent, distributed, or security-critical protocols in TLA+ and check them with TLC.           |
 | [**to-adr**](.agents/skills/to-adr/SKILL.md)                                               | Extract genuine architecture decisions into standalone ADRs.                                             |
 | [**to-plan**](.agents/skills/to-plan/SKILL.md)                                             | Write a plan of vertical slices, outcome milestones, dependencies, and PR grouping.                      |
 | [**to-prd**](.agents/skills/to-prd/SKILL.md)                                               | Extract product goals, scope, and success measures into a PRD.                                           |
