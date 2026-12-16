@@ -1,5 +1,7 @@
 {
   "app.session.rename": [],
+  "tui.altScreen.halfPageUp": "super+up",
+  "tui.altScreen.halfPageDown": "super+down",
   "tui.altScreen.previousPrompt": "alt+up",
   "tui.altScreen.nextPrompt": "alt+down"
 }
