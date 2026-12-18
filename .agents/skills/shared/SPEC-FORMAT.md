@@ -140,14 +140,16 @@ Reread the `.feature` file (or fenced Gherkin block) without repo memory, using
 only root `GLOSSARY.md` (or `CONTEXT.md`) alongside it:
 
 1. Does `Feature:` orient a newcomer to what the capability does, who uses it,
-   and why this boundary matters?
+   why this boundary matters, and any enduring non-goals?
 2. Does each `Rule:` and `Background` provide the business context needed to
-   read its scenarios without opening source code?
-3. In every scenario, can a newcomer spot the actor, action, and observable
-   outcome in plain English without decoding unexplained acronyms, internal
-   jargon, or implementation steps?
-4. Are steps concise while keeping exact contract values (statuses, error
-   codes, field names, timing) and behaviour intact?
+   read its scenarios without opening source code, including what risk the rule
+   prevents when not obvious?
+3. In every scenario, can a newcomer spot the actor (named consistently across
+   scenarios), action, and observable outcome in plain English without decoding
+   unexplained acronyms, internal jargon, or implementation steps?
+4. Are steps and `Examples:` tables concise and readable (clear column headers
+   and meaningful values, not cryptic codes) while keeping exact contract
+   values (statuses, error codes, field names, timing) and behaviour intact?
 
 If a newcomer would need to read code or ask what a term means to understand
 the contract, rewrite and recheck.
