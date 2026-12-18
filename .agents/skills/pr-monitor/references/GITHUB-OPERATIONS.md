@@ -89,7 +89,7 @@ query($owner: String!, $name: String!, $pr: Int!) {
           comments(first: 20) {
             nodes {
               databaseId
-              author { login }
+              author { __typename login }
               body
               createdAt
               url
