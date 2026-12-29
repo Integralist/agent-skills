@@ -13,6 +13,12 @@ Every integration test file must begin with:
 package e2e_test
 ```
 
+## Dependencies
+
+Run against real local services (such as a containerized database) rather than
+mocks. Mock only uncontrollable external services, preferring their test mode
+when available.
+
 ## Structure
 
 Group scenarios with subtests and use standard HTTP or service clients:

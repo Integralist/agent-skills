@@ -7,7 +7,14 @@ refactors that preserve its contract.
 
 - Assert observable results, errors, or effects. Derive expectations from the
   contract, independently of the implementation; use concrete values or
-  properties.
+  properties. Confirm boundary values (such as `>` vs `>=`) against the spec
+  or ask when ambiguous so code and tests do not mirror the same guess. On
+  critical end-to-end flows, assert outcomes at more than one point (such as
+  the response and persisted state) to resist hardcoding.
+- For logic with broad input spaces (pricing, permissions, parsing, dates),
+  supplement example tests with property-based tests or fuzzing—checking round
+  trips, boundaries, idempotence, or oracle consistency. Pair properties so a
+  trivial implementation (such as always returning zero) cannot pass.
 - Assert dependency payloads, counts, or ordering only when they are part of
   the contract (e.g. one charge per purchase), not internal helper
   choreography.

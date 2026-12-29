@@ -27,6 +27,10 @@ Use WHY/WHAT/HOW as prompts, not required sections:
 - **HOW:** costly gotchas or constraints not captured by code or config. Don't
   list commands already declared in the Makefile or package scripts.
 
+`AGENTS.md` is advisory and can be skipped. When auditing hard "always run X"
+or "never edit Y" rules, recommend enforcing them with CI or harness hooks
+(noting shell commands can bypass edit-tool hooks) rather than adding prose.
+
 Read project stewardship to identify direction not already stated in project
 docs and check for conflicts.
 

@@ -54,7 +54,9 @@ line per task rather than a repeated boilerplate paragraph.
   [OUTCOME-DIAGRAMS.md](../../shared/OUTCOME-DIAGRAMS.md): individual, shared,
   mixed, or none, according to what helps the reviewer understand the change.
 - Write tests as described in
-  [TEST-CONTRACTS.md](../../shared/TEST-CONTRACTS.md).
+  [TEST-CONTRACTS.md](../../shared/TEST-CONTRACTS.md). Give concrete boundary
+  input/output pairs in `Test (red)` when edge semantics (such as `>` vs `>=`)
+  matter, so the executor does not mirror one guess in both code and test.
 - When the source has milestones, include `Supports:` with the milestone keys
   each task serves. Mapping is many-to-many; milestone IDs and task IDs stay
   separate. Cover every unchecked milestone in the slice.

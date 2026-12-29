@@ -73,7 +73,10 @@ Before writing or running a model, read
    deadlock status, any truncated depth/state cap (report truncation as
    unchecked scope), and the shortest counterexample trace for every violation.
    When debugging an existing codebase, replay each counterexample as a failing
-   test against real code before trusting the model.
+   test against real code before trusting the model. Before trusting a green
+   run, explain each invariant in plain English for human review, intentionally
+   break a transition or guard to confirm TLC catches it, then restore the
+   model and re-run TLC.
 5. **Feed findings back and settle persistence.** Turn broken invariants,
    deadlocks, and liveness violations into plain-English Gherkin scenarios in
    `spec.md`, design/grilling questions, recovery milestones, or regression

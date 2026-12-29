@@ -5,7 +5,9 @@ Reference for randomized testing and performance measurement in Go.
 ## Fuzz Tests
 
 Use fuzz tests (`testing.F`) to discover edge cases via randomized inputs on
-validation, parsers, or security boundaries:
+validation, parsers, or security boundaries. Check paired invariants (round
+trips, boundaries, idempotence, or oracle consistency) so a trivial
+implementation cannot satisfy the fuzz target:
 
 ```go
 // FuzzValidatePath feeds random paths to ValidatePath to prove it never

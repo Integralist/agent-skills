@@ -73,6 +73,8 @@ and what breaks if the step is removed.
 
 ## Testing
 
+- Read [TEST-CONTRACTS.md](../shared/TEST-CONTRACTS.md) before writing or
+  changing tests; use Hypothesis where property-based invariants fit.
 - Use `pytest` (`test_*.py`, `test_*`), `@pytest.fixture`,
   `@pytest.mark.parametrize`, `pytest.raises(..., match=...)`, and
   `unittest.mock` / `pytest-mock`. Add a brief docstring on each test stating
@@ -81,5 +83,6 @@ and what breaks if the step is removed.
   private attributes. Extract complex internal logic into a focused submodule
   with a public API if needed.
 - Put integration tests in `tests/integration/` or `tests/e2e/` against a real
-  app instance (e.g. `httpx.AsyncClient` + `ASGITransport`), overriding only
-  at wire/storage boundaries.
+  app instance (e.g. `httpx.AsyncClient` + `ASGITransport`) and real local
+  services (such as a containerized database). Mock only uncontrollable
+  external services, preferring their test mode when available.
