@@ -7,6 +7,10 @@ Run `make check-skills` before any commit.
 Canonical domain terms and their relationships live in `GLOSSARY.md`. Consult
 it before introducing or reusing terminology.
 
+## Skill Reference
+
+When creating a skill, add it to the skill reference in `README.md`.
+
 ## Cross-Repo Generality
 
 Skills under `.agents/skills/` install globally across unrelated repositories.
