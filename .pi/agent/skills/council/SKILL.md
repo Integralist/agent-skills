@@ -23,7 +23,7 @@ different model providers (`github-copilot`, `google-vertex`, and
 2. **Identify the active model.** Read `$PI_PROVIDER` and `$PI_MODEL`. If
    auto-routed (`pi-auto-model/auto`), check which physical model ran (or ask
    if unknown). Strip any Bedrock `global.` prefix when comparing model IDs so
-   `anthropic.claude-opus-5-5` matches `global.anthropic.claude-opus-5-5`.
+   `anthropic.claude-opus-5-6` matches `global.anthropic.claude-opus-5-6`.
 
 ## Choose the review target
 
@@ -66,7 +66,7 @@ note that `make install-pi PI_MODELS=true` installs `.pi/agent/models.json`.)
 | --- | --- | --- |
 | `github-copilot` | `github-copilot/gpt-6.3-astra` | `github-copilot/gpt-6.2-sol` |
 | `google-vertex` | `google-vertex/gemini-4-carbon` | `google-vertex/gemini-4-hydrogen` |
-| `amazon-bedrock` | `amazon-bedrock/global.anthropic.claude-opus-5-5` | `amazon-bedrock/global.anthropic.claude-sonnet-5-5` |
+| `amazon-bedrock` | `amazon-bedrock/global.anthropic.claude-opus-5-6` | `amazon-bedrock/global.anthropic.claude-sonnet-5-6` |
 
 Use Claude models only on `amazon-bedrock` (never GPT on Bedrock), and swap
 between `gemini-4-carbon` and `gemini-4-hydrogen` on `google-vertex` (never

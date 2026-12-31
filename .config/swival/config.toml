@@ -16,7 +16,7 @@ lifecycle_timeout = 90
 aws_profile = "bedrock"
 base_url = "us-east-2"
 description = "Bedrock production environment"
-model = "global.anthropic.claude-opus-5-5"
+model = "global.anthropic.claude-opus-5-6"
 provider = "bedrock"
 
 [profiles.gemini]
