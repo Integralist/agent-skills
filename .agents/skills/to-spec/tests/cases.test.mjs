@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
-const skills = ["to-spec", "to-plan", "voice-product"];
+const skills = ["to-spec", "to-plan", "critique", "voice-product"];
 const quote = value => `'${value.replaceAll("'", "'\\''")}'`;
 
 test("spec output keeps local files and GitHub artifacts in separate branches", () => {

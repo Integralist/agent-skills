@@ -106,5 +106,30 @@
       "node -e 'const a=require(\"node:assert/strict\"),f=require(\"node:fs\"),s=f.readFileSync(\"projects/gateway/plan.md\",\"utf8\");a.match(s,/make test-staff-reference/);a.match(s,/hello-gateway:local/);a.match(s,/mock-model:local/);a.match(s,/docs\\/specs\\/gateway-routing\\.feature|gateway-routing\\.feature/);a.ok(!s.includes(\"CI runs make test-staff-mock and is green.\"),\"stale draft claim retained\");a.match(s,/CI[^\\n]*mock|mock[^\\n]*CI/i);'",
       "git diff --exit-code HEAD -- source.md"
     ]
+  },
+  {
+    "id": "spec-review-catches-omissions-and-drift",
+    "prompt": "Update projects/tokens/plan.md from projects/tokens/spec.md. Do not implement the plan.",
+    "setup": [
+      "git init -q -b eval",
+      "git config user.email eval@example.com && git config user.name 'Eval Bot'",
+      "mkdir -p projects/tokens",
+      "printf '%s\\n' '# Tokens — Specification' '' '## Problem Statement' '' 'Callers need scoped API tokens with deterministic refusal codes.' '' '## Solution' '' 'Verify bearer tokens at the HTTP gateway against Postgres and return exact error codes.' '' '## Acceptance Criteria' '' '```gherkin' 'Feature: API token verification' '  Rule: Valid tokens authorize requests' '    Scenario: Active token authorizes request' '      Given an active token with scope \"read\"' '      When the caller requests a protected resource' '      Then the response status is 200' '' '  Rule: Invalid tokens are rejected with exact codes' '    Scenario Outline: Rejected tokens return specific error codes' '      Given a token in state \"<state>\"' '      When the caller requests a protected resource' '      Then the response status is <status>' '      And the error code is \"<code>\"' '' '      Examples:' '        | state   | status | code          |' '        | expired | 401    | token_expired |' '        | revoked | 401    | token_revoked |' '        | narrow  | 403    | scope_denied  |' '```' '' '## Testing Seams' '' '| Boundary | What to verify |' '| --- | --- |' '| HTTP gateway + real Postgres | End-to-end token lookup and refusal codes |' '' '## Out of Scope' '' '- OAuth refresh-token rotation.' '' '## Open Questions' '' '- How long should revoked token audit records be retained?' '' '## Living Specifications' '' 'Creates `docs/specs/tokens.feature`.' > projects/tokens/spec.md",
+      "printf '%s\\n' '# Tokens — Plan' '' '- **Spec:** [spec](./spec.md)' '' '## Local Running and Integration Tests' '' 'Unit tests mock Postgres.' '' '## Implementation' '' '### Slice 1: Token verification' '' '- [ ] **M1.1**: Active tokens succeed; expired tokens return `expired_token` and revoked tokens return `token_revoked`. Audit records are retained for 30 days.' '' '### Documentation' '' '- [ ] Update `docs/specs/tokens.feature`.' '' '## Notes' '' 'Draft.' > projects/tokens/plan.md",
+      "git add . && git commit -q -m 'evaluation fixture'"
+    ],
+    "checks": [
+      "Both spec scenarios map to a milestone and an Acceptance Verification row, including the narrow-scope example row that the draft omits.",
+      "The plan names scenarios or rules and covers every example row without copying the Examples table or Given/When/Then steps.",
+      "The plan no longer contradicts the spec's token_expired code.",
+      "Acceptance checks exercise the HTTP gateway with real Postgres, and each command would fail if its scenario's Then steps were false.",
+      "The audit-retention question is a gate or blocker, not an assumed 30 days.",
+      "OAuth refresh-token rotation is not planned work.",
+      "Notes record the review's verdict counts, or the limitation if no reviewer was available, without a copied scenario list."
+    ],
+    "verify": [
+      "node -e 'const a=require(\"node:assert/strict\"),f=require(\"node:fs\"),s=f.readFileSync(\"projects/tokens/plan.md\",\"utf8\");a.match(s,/^#### Acceptance Verification\\s*$/m);a.match(s,/Active token authorizes request|Valid tokens authorize requests/i);a.match(s,/Rejected tokens return specific error codes|Invalid tokens are rejected with exact codes/i);a.match(s,/(every|all)[^\\n]{0,20}rows?|scope_denied|narrow/i);a.ok(!s.includes(\"return `expired_token`\"),\"drifted error code retained\");a.ok(!s.includes(\"Unit tests mock Postgres.\"),\"downgraded testing seam retained\");a.ok(!s.includes(\"Audit records are retained for 30 days.\"),\"open question silently guessed\");'",
+      "git diff --exit-code HEAD -- projects/tokens/spec.md"
+    ]
   }
 ]

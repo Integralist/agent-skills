@@ -72,16 +72,14 @@ tell the user and wait. Do not fill the gap with a guess.
    [summarize](../summarize/SKILL.md)-style digest in chat and wait for
    alignment before planning.
 6. **Plan.** Read and follow [to-plan](../to-plan/SKILL.md) with the spec and
-   preserved intent. For non-trivial plans, have a separate read-only
-   reviewer (different model family when available) read and follow
-   [critique](../critique/SKILL.md) against the spec and cited records,
-   resolve agreed findings, and read and follow [distill](../distill/SKILL.md)
-   (`--prune`) only if revisions added bloat or copied shared sections into
-   slices. Read and follow [to-adr](../to-adr/SKILL.md) on the plan (note in
-   Notes if none qualify) and offer [to-prd](../to-prd/SKILL.md) for
-   stakeholder framing. Finish when each slice has the acceptance verification
-   contract required by to-plan, including applicable local-running coverage,
-   and critiques, ADRs, and PRD are settled—this ends planning, not
+   preserved intent. Its reviewer critiques the plan against the spec and cited
+   records, so do not run a second critique. After resolving its findings, read
+   and follow [distill](../distill/SKILL.md) (`--prune`) only if revisions
+   added bloat or copied shared sections into slices. Read and follow
+   [to-adr](../to-adr/SKILL.md) on the plan (note in Notes if none qualify) and
+   offer [to-prd](../to-prd/SKILL.md) for stakeholder framing. Finish when
+   to-plan's completion conditions are met, including applicable local-running
+   coverage, and ADRs and PRD are settled—this ends planning, not
    implementation or passing acceptance tests. Present a short
    [summarize](../summarize/SKILL.md)-style digest in chat.
 7. **Hand off.** Ask the user to choose one next step and start only that one:

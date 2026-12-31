@@ -14,6 +14,11 @@ acceptance-verification tables, and dense rationale inside `<details>`.
   Delivery`, `Local Running and Integration Tests`, repo rules, or shared
   interfaces into individual slices or GitHub Slice Sub-Issues—link the shared
   `plan.md` section.
+- **Point to the spec, don't copy it:** The spec owns behaviour; the plan owns
+  which slice delivers it and how that is checked. Name the `Rule` or scenario
+  and say "every row", naming individual rows only when slices split an
+  outline. Repeat a contract value only where a `Consumes`/`Produces`
+  signature needs it.
 - **Newcomer clarity:** Spell out lettered IDs or shorthand before first use
   (`Slice 1 (S1)`, `Milestone 1.1 (M1.1)`), or include a compact key once at
   the top. Explain unfamiliar terms on first use.
@@ -49,7 +54,7 @@ For every slice:
   not files touched), linked to spec criteria when present; never renumber
   assigned keys.
 - Include an acceptance-verification contract: criterion or milestone, owning
-  living feature and scenario names (including outline rows), testing
+  living feature and `Rule` or scenario names (with outline rows), testing
   boundary, and a runnable verification command that selects those scenarios
   and exercises the promised path (with any required flags, images, or
   fixtures). Include living `.feature` updates and
@@ -68,8 +73,9 @@ For every slice:
   [PULL-REQUEST-DELIVERY.md](../../shared/PULL-REQUEST-DELIVERY.md) (naming
   slices/milestones, not task numbers).
 
-The plan is complete when every requirement maps to a milestone and acceptance
-check, and shared names match. Planning records how acceptance will be proved;
+The plan is complete when every requirement maps to a milestone and an
+acceptance check that would fail if the requirement were not met, and shared
+names match. Planning records how acceptance will be proved;
 execution supplies passing evidence.
 
 ## Local running and integration tests
@@ -152,7 +158,7 @@ focused outcome diagram for Slice 1.}
 
 | Criterion | Feature scenarios / assertions | Boundary | Command |
 | --- | --- | --- | --- |
-| {M1.1 + criterion} | {feature + names + rows} | {boundary} | `{command}` |
+| {M1.1 + criterion} | {feature + rule or scenario names, every row} | {boundary} | `{command}` |
 
 </details>
 
@@ -184,7 +190,7 @@ focused outcome diagram for Slice 1.}
 
 | Criterion | Feature scenarios / assertions | Boundary | Command |
 | --- | --- | --- | --- |
-| {M2.1 + criterion} | {feature + names + rows} | {boundary} | `{command}` |
+| {M2.1 + criterion} | {feature + rule or scenario names, every row} | {boundary} | `{command}` |
 
 </details>
 

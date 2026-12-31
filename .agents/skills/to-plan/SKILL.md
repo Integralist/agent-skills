@@ -49,17 +49,26 @@ gaps with guesses.
      [PROJECTS-README.md](../shared/PROJECTS-README.md) before indexing.
    - **GitHub:** Follow [GITHUB-ISSUES.md](../shared/GITHUB-ISSUES.md) to
      publish `plan.md` as a Root Issue Artifact and update its index.
-5. **Check intent coverage.** Read
-   [SUBAGENT-STEERABILITY.md](../shared/SUBAGENT-STEERABILITY.md) and have a
-   fresh read-only reviewer compare `intent.md` (or preserved source) with
-   the spec and plan, using the intent guide's handoff check. Keep proposed
-   risk responses separate from agreed requirements; fix clear omissions
-   within existing authorization, ask about scope changes or ambiguity, and
-   record the review in Notes. If delegation or the original build request is
-   unavailable, inspect what is available and record the limitation. Repeat
-   only if the brief, acceptance criteria, or milestone mapping changes.
+5. **Verify the plan against the spec and intent.** Read
+   [SUBAGENT-STEERABILITY.md](../shared/SUBAGENT-STEERABILITY.md) and have one
+   fresh read-only reviewer (different model family when available) read and
+   follow [critique](../critique/SKILL.md) on `plan.md`, its spec, and cited
+   records. The same reviewer compares `intent.md` (or preserved source) with
+   the spec and plan, using the intent guide's handoff check.
+
+   When a spec exists, require a verdict for every scenario and check the list
+   against the spec, so an omission cannot pass unnoticed. Resolve every
+   scenario that is not *proved*: fix clear gaps within existing authorization
+   and ask about scope changes or ambiguity. Keep proposed risk responses
+   separate from agreed requirements.
+
+   Record the verdict counts and any gaps the user accepted in Notes, not a
+   copy of the scenario list. If delegation or a source is unavailable, inspect
+   what is available and record the limitation. Recheck affected scenarios if
+   the spec, brief, milestones, or acceptance checks change.
 6. **Present a short [summarize](../summarize/SKILL.md)-style digest** (bottom
    line, slice count and gates, next step) rather than repeating plan prose.
 
-**Done when** coverage is checked (or limits recorded), discrepancies are
+**Done when** every spec scenario is *proved* or its gap is accepted by the
+user, intent coverage is checked (or limits recorded), discrepancies are
 resolved, and the user has the plan path and digest.
