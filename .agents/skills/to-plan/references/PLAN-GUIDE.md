@@ -45,6 +45,10 @@ To keep slices thin without breaking verticality:
   default (for example, disabled OPA/policy admission, feature flags, or
   explicit refusals) and prove that denial with a test. Never expose
   half-formed routes or behaviours to end users.
+- **Secure before reachable:** When a slice deploys a service or changes who can
+  sign in, finish the
+  [deployment security checks](../../shared/DEPLOYMENT-SECURITY.md) before the
+  step that makes it reachable, and plan the live checks straight after it.
 
 For every slice:
 

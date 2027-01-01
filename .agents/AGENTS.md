@@ -44,6 +44,9 @@
   edit request. Keep changes scoped.
 - **Large diffs:** For changes over 40 lines, give a one-line summary and ask
   whether to show the full diff inline in chat or proceed.
+- **Deployment security:** Before deploying a service, making one reachable, or
+  changing who can sign in, follow the
+  [deployment security checks](skills/shared/DEPLOYMENT-SECURITY.md).
 - **Auto execution:** `execute-plan --auto` approves edits, large diffs, and
   model downgrades only within its named plan. Follow skill boundaries,
   stricter project gates, and runtime permissions.

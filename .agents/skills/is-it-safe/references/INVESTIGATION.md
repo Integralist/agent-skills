@@ -82,7 +82,9 @@ lens 3's spec/acceptance-test and PR CI checks when the caller owns them.
    lockfiles, dependency upgrades, build scripts) and material behaviour
    changes contradicting or absent from the PR title and body. Check repo
    instructions and local policy files (when present) for declared critical
-   paths, system invariants, or break-glass overrides.
+   paths, system invariants, or break-glass overrides. When the change deploys
+   a service, makes one reachable, or changes who can sign in, run
+   [the deployment security checks](../../shared/DEPLOYMENT-SECURITY.md#checks).
 
 ## Trace and disprove
 
@@ -107,7 +109,9 @@ merge-blocking, test two gates:
   deployment change, is not built or wired into a deployed artifact, or is
   already live on the target host (so holding the PR neither prevents nor
   undoes the harm), record it as a `🔵 **NOTE:**` on `PROCEED` instead of
-  blocking the merge.
+  blocking the merge. For a live security exposure, also follow
+  [the urgent path](../../shared/DEPLOYMENT-SECURITY.md#if-a-live-service-already-fails);
+  keep its details out of any PR comment.
 - **Practicality:** Is the trigger realistic in the target's actual operating
   environment—normal use or a plausible operational fault—rather than a
   contrived sequence, a low-impact local-dev quirk, or an assumed threat model

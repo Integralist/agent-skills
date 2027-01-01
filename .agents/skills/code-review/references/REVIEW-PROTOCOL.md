@@ -45,7 +45,8 @@ relationships.
 
 Add specialist reviewers only for concrete signals:
 
-- **Security:** trust boundaries, authentication, untrusted input, or secrets.
+- **Security:** trust boundaries, authentication, untrusted input, secrets, or
+  a service being deployed or made reachable.
 - **Reliability:** persistence, concurrency, failures, external calls, scale,
   or rollout.
 - **Maintainability:** broad refactors, new public APIs, or changes across
@@ -142,8 +143,10 @@ assigned lenses. A defect belongs to the profile whose question it answers.
 2. **Security:** Can an attacker or untrusted input make the code do what it
    shouldn't? Own trust boundaries, authentication and authorization,
    injection, information leaks, unsafe dependencies, fail-open behaviour, and
-   resource use an attacker can inflate. Hand off ordinary-load cost to
-   reliability.
+   resource use an attacker can inflate. When the change deploys a service,
+   makes one reachable, or changes who can sign in, follow
+   [DEPLOYMENT-SECURITY.md](../../shared/DEPLOYMENT-SECURITY.md). Hand off
+   ordinary-load cost to reliability.
 3. **Reliability, performance, and rollout:** Does the change work under
    failure, concurrency, load, and deployment? Own state transitions, retries,
    partial failure, atomicity, resource lifecycle, unhandled errors, N+1 work,

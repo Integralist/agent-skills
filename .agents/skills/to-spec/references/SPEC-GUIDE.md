@@ -42,6 +42,11 @@ Before drafting Gherkin, check each `Rule` across five lenses:
 4. Repeated, duplicate, or expired actions (idempotency and timing).
 5. Partial failure, concurrency, or rollback guarantees.
 
+When the feature deploys a service, makes one reachable, or changes who can sign
+in, read [DEPLOYMENT-SECURITY.md](../../shared/DEPLOYMENT-SECURITY.md). Turn the
+checks that apply into scenarios, including refused logins and unreachable
+addresses.
+
 For outbound calls, distinguish upstream error responses, pre-response
 connection failures, and timeouts in separate scenarios or outline rows. When
 behaviour spans 3+ interacting states, retries/timeouts, or concurrent actors,
