@@ -39,8 +39,9 @@ attribution.
    ask for a commit, range, or PR; never assume the latest commit.
 3. **Check acceptance criteria first.** Read the full diff and intent. Follow
    [the acceptance review](references/INVESTIGATION.md#acceptance-review)
-   before assessing runtime or rollout risk. Changed behaviour without a
-   covering spec requires at least `HOLD`. Missing tests alone are a note. Run
+   before assessing runtime or rollout risk. In repos with specs, changed
+   behaviour without a covering spec requires at least `HOLD`; otherwise note
+   the gap. Missing tests alone are a note. Run
    [spec-rewrite](../spec-rewrite/SKILL.md) in `--audit-only` mode for
    applicable Gherkin, even without acceptance tests or a spec change. In
    subagent mode, leave that audit to the caller and flag any missing result.

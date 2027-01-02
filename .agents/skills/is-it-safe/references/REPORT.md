@@ -9,8 +9,9 @@ beside each verdict:
   change in the inspected scope, and applicable spec and CI gates pass.
   Missing acceptance tests and editorial issues alone don't block a change.
 - 🟡 **HOLD:** a practical, material risk needs mitigation or a decision,
-  changed behaviour lacks a spec or contradicts the criteria,
-  criteria are contradictory, untestable or too ambiguous to verify, or CI
+  changed behaviour lacks a spec (in a repo with specs) or contradicts
+  active criteria, criteria are contradictory, untestable or too ambiguous to
+  verify, or CI
   is failing or blocked. Holding must prevent or defer the harm.
 - 🔴 **STOP:** evidence establishes a severe, practical, release-blocking
   runtime, data, security, or deploy consequence activated by this change with

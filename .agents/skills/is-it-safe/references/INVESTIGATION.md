@@ -62,13 +62,13 @@ lens 3's spec/acceptance-test and PR CI checks when the caller owns them.
    keys, unsafe zero-values), and blast-radius controls (timeouts, retries,
    kill switches, rollback limits).
 3. **Specs, tests, and CI evidence:**
-   - **Acceptance criteria (required):** A spec states what should happen.
-     For every observable behaviour the diff adds, changes or removes, find
-     the covering criteria in a living or project spec. If any behaviour is
-     missing from the spec, return at least `HOLD`, even in a repository
-     without a specs directory. Tests and PR summaries cannot replace a spec.
-     A fix that restores already specified behaviour needs no spec edit.
-     Non-behavioural changes are exempt from this requirement.
+   - **Acceptance criteria:** For every observable behaviour added, changed,
+     or removed, check living or project specs. If the repo uses specs (or
+     the PR/issue names one) and changed behaviour is missing, return at
+     least `HOLD`—tests and PR summaries cannot replace a spec. If the repo
+     has no specs, record a `🔵 **NOTE:**` instead (still `HOLD` on linked
+     criteria mismatches). Fixes restoring specified behaviour and
+     non-behavioural changes need no spec edit.
    - **Acceptance tests (non-blocking):** Tests check what actually happens.
      For each applicable criterion, check for a test that exercises it.
      Missing, skipped, undefined or pending tests are a 🔵 **NOTE**. Missing
