@@ -32,12 +32,12 @@ redirect or stop any fix before work piles up.
      source, before reasoning about causes;
    - find the root cause from evidence, saying so when evidence is missing
      instead of guessing;
-   - stay read-only: no edits, no `make test`, no workspace changes;
+   - stay read-only: no edits, no test runs, no workspace changes;
    - prefer fixing the implementation over weakening an assertion;
    - note any `docs/**/*.md` or `**/README.md` a fix would touch if it
      changes behaviour, public APIs, or usage;
-   - note that `e2e` or integration failures need a running stack for
-     `make test-integration`;
+   - note when `e2e` or integration failures need a running stack and which
+     repo target or command runs them;
    - follow the project's AGENTS.md;
    - return, per failure, the test, the root cause, and the proposed fix.
 
@@ -46,9 +46,13 @@ redirect or stop any fix before work piles up.
 4. **Fix in the main thread.** Show the root causes and fixes, then apply
    them, flagging any you're unsure of so the user can redirect, skip, or
    stop. Never weaken an assertion to make a test pass. Update the docs a
-   fix affects. Rerun the original failing cases with their required flags and
-   environment, and run `make test` for regressions. Integration failures need
-   `make test-integration` against a running stack. Reuse a passing run that
+   fix affects. Run `~/.agents/bin/agent-check --fix` on changed files
+   following [QUALITY-CHECKS.md](../shared/QUALITY-CHECKS.md). Rerun the
+   original failing cases with their required flags and environment, and run
+   the repo's regression test command (inspecting its `Makefile`, task runner,
+   or language runner such as `go test ./...`, `uv run pytest`, or `npm test`
+   rather than assuming a fixed target name). Integration failures need the
+   repo's integration target against a running stack. Reuse a passing run that
    covers both. If a fix doesn't hold, re-diagnose rather than guess. After
    3 runs that still fail, stop editing, name the assumption you haven't
    verified, and ask one diagnostic question. Leave committing to the user.

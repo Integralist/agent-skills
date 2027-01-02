@@ -8,6 +8,10 @@ commits.
 - Never commit secrets (keys, tokens, passwords, or `.env` files).
 - Read the diff and untracked files before staging; if you find a secret, stop
   and tell the user.
+- Run `~/.agents/bin/agent-check --check --staged` following
+  [QUALITY-CHECKS.md](QUALITY-CHECKS.md) before committing (cached by staged
+  tree hash when harness pre-commit hooks also run). Fix blocking findings on
+  changed lines before staging; report unavailable tools as gaps.
 - Hooks always run.
 
 ## Staging

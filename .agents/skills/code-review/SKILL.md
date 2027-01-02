@@ -53,7 +53,11 @@ plan or task list for intent review.
    delivery manifest and baseline snapshots; never silently mix revisions. If
    the diff is empty and no files match, report “No changes to review” and stop.
 2. **Gather intent.** Use the linked protocol to collect intent at the reviewed
-   revision and write `CONTEXT_PATH`.
+   revision and write `CONTEXT_PATH`. Run `~/.agents/bin/agent-check --check`
+   against the reviewed base following
+   [QUALITY-CHECKS.md](../shared/QUALITY-CHECKS.md) and attach its read-only
+   results (including unavailable-tool gaps) to `CONTEXT_PATH` so reviewers
+   focus on behaviour, contracts, and design rather than mechanical lint nits.
 3. **Choose reviewers.** Start one read-only generalist reviewer. Add specialists
    for concrete risks, and a separate conventions reviewer whenever applicable
    conventions exist—even for small, low-risk changes. Use the protocol's roles,

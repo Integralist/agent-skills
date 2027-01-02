@@ -1,5 +1,22 @@
 {
   "hooks": {
+    "tool_call": [
+      {
+        "matcher": "bash",
+        "inputMatch": {
+          "command": "\\bgit\\s+(commit|push)\\b"
+        },
+        "command": "~/.agents/bin/agent-check --hook-pre-commit",
+        "timeoutMs": 60000
+      }
+    ],
+    "tool_result": [
+      {
+        "matcher": "write|edit",
+        "command": "~/.agents/bin/agent-check --hook-post-edit",
+        "timeoutMs": 15000
+      }
+    ],
     "agent_settled": [
       {
         "command": "osascript -e 'display notification \"Pi agent finished turn\" with title \"Pi\" subtitle (system attribute \"PI_PROJECT_DIR\") sound name \"Tink\"'"
