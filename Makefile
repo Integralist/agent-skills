@@ -18,6 +18,7 @@ install-agents:
 	@$(STEP) --section "Agents"
 	@mkdir -p ~/.agents
 	@$(STEP) "AGENTS.md → ~/.agents/AGENTS.md" cp .agents/AGENTS.md ~/.agents/AGENTS.md
+	@bash scripts/install-agent-check.sh
 	@$(STEP) "skills/ → ~/.agents/skills/ (preserving synced/ and tuicr/)" rsync -a --delete --exclude='/synced/' --exclude='/tuicr/' .agents/skills/ ~/.agents/skills/
 	@bash scripts/install-tuicr-skill.sh
 
@@ -234,6 +235,10 @@ check-google-workspace-mcp:
 update-google-workspace-mcp:
 	@$(STEP) --section "Google Workspace MCP"
 	@bash scripts/workspace-mcp.sh update $(ARGS)
+
+.PHONY: check-agent-check
+check-agent-check:
+	@node --test scripts/tests/agent-check.test.mjs
 
 .PHONY: check-rules
 check-rules:
