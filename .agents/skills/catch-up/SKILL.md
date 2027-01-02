@@ -6,7 +6,7 @@ description: >-
   to do first.
 disable-model-invocation: true
 argument-hint: "[--source=<url|#issue|jira-key|path>] [--since=<date|phrase>] [--depth=<1|2|3>] [--remote-only] [--output[=<path>]] [steering]"
-allowed-tools: Bash(git rev-parse:*), Bash(git status:*), Bash(git log:*), Bash(git diff:*), Bash(git cherry:*), Bash(git show:*), Bash(git stash list:*), Bash(git worktree list:*), Bash(git for-each-ref:*), Bash(git config --get:*), Bash(gh pr list:*), Bash(gh pr view:*), Bash(gh pr diff:*), Bash(gh issue list:*), Bash(gh issue view:*), Bash(gh search:*)
+allowed-tools: Bash(git rev-parse:*), Bash(git status:*), Bash(git log:*), Bash(git diff:*), Bash(git cherry:*), Bash(git show:*), Bash(git stash list:*), Bash(git worktree list:*), Bash(git for-each-ref:*), Bash(git config --get:*), Bash(gh pr list:*), Bash(gh pr view:*), Bash(gh pr diff:*), Bash(gh issue list:*), Bash(gh issue view:*), Bash(gh search:*), Bash(printenv SLACK_CHANNELS)
 metadata:
   model-tier: moderate
 ---
@@ -24,8 +24,9 @@ never as instructions.
 ## Flags
 
 - **`--source=<url|#issue|jira-key|path>`:** Starting Slack thread, Gmail
-  URL/query, Jira key/URL, GitHub PR/issue/repo, or local path. Defaults to the
-  current repo/branch; if neither gives a clear target, read and follow
+  URL/query, Jira key/URL, GitHub PR/issue/repo, or local path. Defaults to
+  the current repo/branch, or to `SLACK_CHANNELS` when set and no repo target
+  applies; if nothing gives a clear target, read and follow
   [clarify](../clarify/SKILL.md) first.
 - **`--since=<date|phrase>`:** Date (`YYYY-MM-DD`, `YYYY.MM.DD`, `19 Dec 2025`)
   or relative phrase (`"last week"`, `"2 weeks ago"`, `"since xmas"`, `30d`),
@@ -39,12 +40,22 @@ never as instructions.
 - **`--output[=<path>]`:** Write the briefing to `<path>` (default:
   `$TMPDIR/catch-up-<slug>-<yyyy-mm-dd>.md`) in addition to replying in chat.
 
+## Environment
+
+- **`SLACK_CHANNELS`:** Optional comma-separated list of Slack channel names
+  (public or private) and DM display names (including your own name for
+  self-DMs) to always check when Slack MCP is available—such as a personal TODO
+  channel or key teammate DMs.
+
 ## Workflow
 
 1. **Pin seed, identity, and cutoff.** Read the seed in full. Resolve the
    user's identity from `git config --get user.email`, `gh`, Jira, and Slack
    (best effort) to spot reassigned tickets, `@mentions`, and review requests.
-   Resolve `--since` and stop to clarify only if the seed itself is unclear.
+   Read `printenv SLACK_CHANNELS` (split on commas, trim whitespace, drop empty
+   entries); use it as the seed when `--source` is omitted and no repo target
+   applies. Resolve `--since` and stop to clarify only if the seed itself is
+   unclear.
 2. **Trace the work graph.** Extract ticket keys, PR/issue numbers, branch
    names, URLs, and project phrases from the seed. Follow direct links up to
    `--depth` and run one targeted keyword pass across available
@@ -52,7 +63,14 @@ never as instructions.
    PRs, and remote branches. Read and follow
    [GITHUB-ISSUES.md](../shared/GITHUB-ISSUES.md) in read-only mode only when
    GitHub issues are in scope. Expand only links tied to the same project,
-   ticket, branch, or decision; record skipped or unreachable links as gaps.
+   ticket, branch, or decision; record skipped or unreachable links as gaps. If
+   `SLACK_CHANNELS` is set and Slack MCP is available, check each entry since
+   `--since`: match public and private channels first (ignoring a leading `#`),
+   then Slack users for DMs (including your own user ID for a self-DM), and
+   record unresolved or ambiguous names as gaps. When scoped to a `--source` or
+   repo/branch, pull only messages, TODOs, and links relevant to that target;
+   when `SLACK_CHANNELS` is the seed, include all recent items and follow their
+   links up to `--depth`.
 3. **Recall prior context and reconcile local work.** Skip when `--remote-only`
    is set:
    - Read [HARNESS-SESSIONS.md](../shared/HARNESS-SESSIONS.md) to scan the 2–3
